@@ -49,6 +49,57 @@ const NAV: { group: string; items: [string, string, ReactNode][] }[] = [
   { group: "Organisation", items: [["/access", "Teams & Access", <Org.Access />], ["/settings", "Settings", <Org.Settings />]] },
 ];
 
+const REPOSITORY = "https://github.com/Code-Shandis/unio-agent-factory";
+const Link = ({ to, children }: { to: string; children: ReactNode }) => (
+  <a className="text-accent underline underline-offset-2" href={to} target="_blank" rel="noreferrer">{children}</a>
+);
+const SETUP = `git clone ${REPOSITORY}.git
+cd unio-agent-factory
+cp .env.example .env      # replace the three change-me values
+docker compose -f infrastructure/docker/docker-compose.yml \\
+  --env-file .env up --build -d`;
+
+/** The public front page: what this is, that it is open source, how to run your own, and the way in. */
+function Landing() {
+  const { theme, toggleTheme } = useStore();
+  return (
+    <div className="h-full overflow-auto">
+      <header className="flex items-center gap-4 border-b border-line bg-panel px-6 py-2.5">
+        <span className="font-semibold">UNIO <span className="muted font-normal">Agent Factory</span></span>
+        <nav aria-label="Project" className="ml-auto flex items-center gap-4">
+          <Link to={REPOSITORY}>Source on GitHub</Link>
+          <Button variant="ghost" onClick={toggleTheme}>{theme === "dark" ? "Light theme" : "Dark theme"}</Button>
+        </nav>
+      </header>
+      <main className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-10 px-6 py-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="space-y-8">
+          <div>
+            <h1 className="text-3xl font-semibold leading-tight">Build AI agents as projects you can test, review and ship.</h1>
+            <p className="muted mt-3 text-base">Design visually or in code, run and debug in an isolated runtime, release only what passes its tests, and export to VS Code or UNIO MCP.</p>
+          </div>
+          <section aria-labelledby="open-source">
+            <h2 id="open-source" className="mb-1 text-base font-semibold">Open source</h2>
+            <p>Licensed under <Link to={`${REPOSITORY}/blob/main/LICENSE`}>Apache-2.0</Link>: use it, change it and run it yourself.</p>
+            <ul className="mt-2 space-y-1">
+              <li><Link to={`${REPOSITORY}/blob/main/CONTRIBUTING.md`}>Contribute</Link> <span className="muted">code, docs or tests</span></li>
+              <li><Link to={`${REPOSITORY}/issues`}>Report a bug or ask for a feature</Link></li>
+              <li><Link to={`${REPOSITORY}/blob/main/SECURITY.md`}>Report a security problem</Link> <span className="muted">privately</span></li>
+              <li><Link to={`${REPOSITORY}/blob/main/docs/CHECKLIST.md`}>What is verified and what is not</Link> <span className="muted">the project is pre-1.0</span></li>
+            </ul>
+          </section>
+          <section aria-labelledby="setup">
+            <h2 id="setup" className="mb-1 text-base font-semibold">Run your own</h2>
+            <p className="muted mb-2">You need Docker with Compose. Then open http://localhost:5180.</p>
+            <pre className="overflow-auto rounded-lg border border-line bg-panel p-3">{SETUP}</pre>
+            <p className="muted mt-2">Model keys are optional and stay on your server. <Link to={`${REPOSITORY}#setup`}>Full setup guide</Link></p>
+          </section>
+        </div>
+        <SignIn />
+      </main>
+    </div>
+  );
+}
+
 function SignIn() {
   const signIn = useStore((s) => s.signIn);
   const [register, setRegister] = useState(false);
@@ -75,9 +126,7 @@ function SignIn() {
     <Field label={label}><input className="field" type={type} required value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} /></Field>
   );
   return (
-    <form className="mx-auto max-w-sm px-4 pt-24" onSubmit={(e) => { e.preventDefault(); submit.mutate(); }}>
-      <h1 className="text-xl font-semibold">UNIO Agent Factory</h1>
-      <p className="muted mb-5">Design, test and release agents.</p>
+    <form className="order-first lg:order-none" onSubmit={(e) => { e.preventDefault(); submit.mutate(); }}>
       <Card title={register ? "Create an organisation" : "Sign in"}>
         {register && input("organisation", "Organisation")}
         {input("email", "Email", "email")}
@@ -136,5 +185,5 @@ function Shell() {
 
 export function App() {
   const token = useStore((s) => s.token);
-  return <>{token ? <Shell /> : <SignIn />}<Dialogs /></>;
+  return <>{token ? <Shell /> : <Landing />}<Dialogs /></>;
 }

@@ -9,6 +9,12 @@ test("design, configure, save and run an agent", async ({ page }, info) => {
   const stamp = Date.now();
 
   await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Open source" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Source on GitHub" })).toHaveAttribute("href", /unio-agent-factory$/);
+  await shot("landing");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await shot("landing-narrow");
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByRole("button", { name: "Create an organisation" }).click();
   await page.getByLabel("Organisation").fill("E2E");
   await page.getByLabel("Email").fill(`e2e-${stamp}@example.test`);

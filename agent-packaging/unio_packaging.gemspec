@@ -6,4 +6,5 @@ Gem::Specification.new do |s|
   s.files = Dir["lib/**/*.rb"]
   s.required_ruby_version = ">= 3.3"
   s.add_dependency "rubyzip", ">= 2.3"
+  s.license = "Apache-2.0"
 end
