@@ -1,0 +1,31 @@
+# Metrics, traces and logs.
+#   docker compose -f infrastructure/docker/docker-compose.yml -f infrastructure/monitoring/compose.monitoring.yml --env-file .env up -d
+services:
+  api:
+    environment: { OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4318" }
+  worker:
+    environment: { OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4318" }
+  runtime:
+    environment: { OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4318" }
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.116.1
+    # Root only to read the container log files; they are mounted read-only.
+    user: "0"
+    environment: { COMPOSE_PROJECT: "${COMPOSE_PROJECT_NAME}" }
+    volumes:
+      - ../monitoring/otel-collector.yml:/etc/otelcol-contrib/config.yaml:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+  tempo:
+    image: grafana/tempo:2.7.0
+    command: ["-config.file=/etc/tempo.yml"]
+    volumes: ["../monitoring/tempo.yml:/etc/tempo.yml:ro"]
+  loki:
+    image: grafana/loki:3.3.2
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    volumes: ["../monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+  grafana:
+    image: grafana/grafana:11.4.0
+    ports: ["127.0.0.1:${GRAFANA_PORT:-3300}:3000"]
+    environment: { GF_AUTH_ANONYMOUS_ENABLED: "true", GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer }
+    volumes: ["../monitoring/grafana:/etc/grafana/provisioning:ro"]

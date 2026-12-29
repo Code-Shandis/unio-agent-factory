@@ -1,0 +1,10 @@
+.env
+node_modules/
+dist/
+*.vsix
+log/
+tmp/
+coverage/
+test-results/
+tenant-secrets.env
+.vscode-test/

@@ -1,0 +1,7 @@
+# Security
+
+**Implemented:** organisation scoping on every lookup; admin/developer/viewer roles, teams and per-project grants; optional OIDC sign-in (code flow with PKCE, verified tokens); bcrypt passwords and 8-hour JWTs; rate limits; audit events; optimistic locking; secret scanning of project files; trace and memory redaction; tool allow-list, approvals, argument schema checks, timeouts, step/token/cost/delegation limits; SSRF block with address pinning; secrets by reference (`env:` or `vault:`); custom tool code in a separate sandbox with no secrets and no outbound network; stdio MCP servers only from an operator allow-list; git limited to HTTPS with hooks disabled; runtime separate, unprivileged, read-only, without database access; checksummed releases bound to passing tests and, optionally, a second person's review; signed UNIO requests and verified webhooks; CSP on the Studio.
+
+**Not implemented:** token revocation, PostgreSQL row-level security in the Factory, encryption of stored content at rest, per-tenant model keys and quotas, TLS termination (put a reverse proxy in front). The sandbox is a process and container boundary, not a virtual machine: do not treat it as safe for hostile third-party code. The monitoring overlay reads container logs as root. **No penetration test has been done**; `infrastructure/tests/security.mjs` is a regression check of access control and input handling.
+
+Before exposing beyond your machine: set `ALLOW_REGISTRATION=false`, use strong secrets, terminate TLS, and keep `UNIO_ALLOW_PRIVATE_MCP=false`.

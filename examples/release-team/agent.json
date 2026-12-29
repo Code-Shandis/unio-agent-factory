@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "unio.agent/v1",
+  "identity": { "id": "example-release-team", "name": "release-team", "displayName": "Release Team", "description": "Plans, reviews and approves a software change with a small team of specialists.", "purpose": "Show supervisor delegation with bounded depth and budgets.", "category": "engineering", "version": "1.0.0", "tags": ["example"] },
+  "intelligence": { "provider": "anthropic", "model": "claude-opus-5-6", "effort": "medium", "maxOutputTokens": 16000, "strategy": "plan_execute", "outputFormat": "text" },
+  "tools": [ { "name": "knowledge_search", "kind": "builtin", "approval": "never" } ],
+  "mcpServers": [],
+  "skills": ["code-review"],
+  "knowledge": [ { "name": "release-policy", "path": "knowledge/release-policy.md" } ],
+  "memory": { "persistent": false, "retentionDays": 30 },
+  "limits": { "maxSteps": 12, "maxTotalTokens": 300000, "timeoutSeconds": 600, "maxDelegationDepth": 1, "maxParallelAgents": 2, "maxAgentRuns": 6 },
+  "team": [
+    { "name": "planner", "description": "Breaks a change into steps and risks.", "instructions": "Produce a short plan with risks.", "tools": [], "delegatesTo": [] },
+    { "name": "reviewer", "description": "Reviews a plan or diff against the release policy.", "instructions": "Check the work against the release policy. Answer APPROVED or CHANGES with reasons.", "tools": ["knowledge_search"], "delegatesTo": [] }
+  ]
+}

@@ -1,0 +1,1 @@
+{ "cases": [ { "name": "cites the policy", "input": "Can we release a migration without a rollback plan?", "assertions": [ { "type": "regex", "value": "rollback" }, { "type": "no_secrets" } ] } ] }

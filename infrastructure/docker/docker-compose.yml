@@ -1,0 +1,118 @@
+name: unio-factory
+
+x-backend: &backend
+  build: { context: ../.., dockerfile: infrastructure/docker/backend.Dockerfile }
+  image: unio-factory/backend:dev
+  environment: &backend-env
+    DATABASE_URL: postgres://factory:${POSTGRES_PASSWORD:?set in .env}@postgres:5432/factory
+    REDIS_URL: redis://redis:6379/0
+    RUNTIME_URL: http://runtime:8090
+    RUNTIME_TOKEN: ${RUNTIME_TOKEN:?set in .env}
+    JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?set in .env}
+    ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
+    REQUIRE_SEPARATE_APPROVER: ${REQUIRE_SEPARATE_APPROVER:-false}
+    BUILDER_PROVIDER: ${BUILDER_PROVIDER:-anthropic}
+    BUILDER_MODEL: ${BUILDER_MODEL:-claude-opus-5-6}
+    UNIO_MCP_URL: ${UNIO_MCP_URL:-}
+    UNIO_MCP_TOKEN: ${UNIO_MCP_TOKEN:-}
+    UNIO_MCP_SIGNING_KEY: ${UNIO_MCP_SIGNING_KEY:-}
+    UNIO_MCP_WEBHOOK_SECRET: ${UNIO_MCP_WEBHOOK_SECRET:-}
+    UNIO_MCP_ORGANISATION_ID: ${UNIO_MCP_ORGANISATION_ID:-}
+    INTERNAL_URL: http://api:8080
+    OIDC_ISSUER: ${OIDC_ISSUER:-}
+    OIDC_INTERNAL_URL: ${OIDC_INTERNAL_URL:-}
+    OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+    OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+    OIDC_REDIRECT_URI: ${OIDC_REDIRECT_URI:-}
+    OIDC_ORGANISATION_ID: ${OIDC_ORGANISATION_ID:-}
+    OIDC_DEFAULT_ROLE: ${OIDC_DEFAULT_ROLE:-viewer}
+    OIDC_API_AUDIENCE: ${OIDC_API_AUDIENCE:-}
+    UNIO_ALLOW_PRIVATE_SOURCES: ${UNIO_ALLOW_PRIVATE_SOURCES:-false}
+    OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+  # Per-organisation secrets (UNIO_SECRET_<ORG>_<NAME>) for git and knowledge sources.
+  env_file: [{ path: ../../tenant-secrets.env, required: false }]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  logging: &logging
+    driver: json-file
+    options: { labels: com.docker.compose.project, max-size: 10m, max-file: "3" }
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment: { POSTGRES_USER: factory, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}", POSTGRES_DB: factory }
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "factory"], interval: 3s, retries: 20 }
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 3s, retries: 20 }
+  migrate:
+    <<: *backend
+    command: ["bin/rails", "db:migrate"]
+    depends_on: { postgres: { condition: service_healthy } }
+  api:
+    <<: *backend
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+  worker:
+    <<: *backend
+    command: ["bundle", "exec", "sidekiq", "-r", "./config/environment.rb"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+  runtime:
+    build: { context: ../.., dockerfile: infrastructure/docker/runtime.Dockerfile }
+    image: unio-factory/runtime:dev
+    environment:
+      RUNTIME_TOKEN: ${RUNTIME_TOKEN}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-}
+      AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:-}
+      LOCAL_MODEL_BASE_URL: ${LOCAL_MODEL_BASE_URL:-}
+      UNIO_ALLOW_PRIVATE_MCP: ${UNIO_ALLOW_PRIVATE_MCP:-false}
+      SANDBOX_URL: http://sandbox:8095
+      UNIO_STDIO_SERVERS: ${UNIO_STDIO_SERVERS:-}
+      EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+      VAULT_ADDR: ${VAULT_ADDR:-}
+      VAULT_TOKEN: ${VAULT_TOKEN:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+    env_file: [{ path: ../../tenant-secrets.env, required: false }]
+    networks: [default, sandbox]
+    logging: *logging
+    # Read-only, unprivileged and without access to the database or the signing keys.
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 1g
+    pids_limit: 200
+  # Runs custom tool code. No secrets, and its only network has no route out.
+  sandbox:
+    image: unio-factory/runtime:dev
+    command: ["node", "dist/sandbox.js"]
+    networks: [sandbox]
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 512m
+    pids_limit: 100
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8095/health/live"], interval: 15s }
+    depends_on: [runtime]
+  web:
+    build: { context: ../.., dockerfile: infrastructure/docker/web.Dockerfile }
+    image: unio-factory/web:dev
+    ports: ["127.0.0.1:${WEB_HOST_PORT:-5180}:8080"]
+    depends_on: [api]
+
+networks:
+  sandbox: { internal: true }
+
+volumes:
+  pgdata:

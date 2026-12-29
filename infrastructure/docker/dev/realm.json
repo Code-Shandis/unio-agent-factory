@@ -1,0 +1,13 @@
+{
+  "realm": "unio",
+  "enabled": true,
+  "clients": [
+    { "clientId": "unio-factory", "publicClient": true, "standardFlowEnabled": true,
+      "redirectUris": ["http://127.0.0.1:5180/api/v1/auth/oidc/callback", "http://localhost:5180/api/v1/auth/oidc/callback", "http://127.0.0.1:5181/api/v1/auth/oidc/callback"],
+      "attributes": { "pkce.code.challenge.method": "S256" } }
+  ],
+  "users": [
+    { "username": "sso-user", "enabled": true, "email": "sso-user@example.test", "emailVerified": true, "firstName": "Test", "lastName": "User",
+      "credentials": [ { "type": "password", "value": "local-test-only-password", "temporary": false } ] }
+  ]
+}

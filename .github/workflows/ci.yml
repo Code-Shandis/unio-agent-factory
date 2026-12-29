@@ -1,0 +1,51 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: { dir: [agent-sdk, mcp-server, frontend/unio-studio, vscode-extension] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci --prefix mcp-server
+        if: matrix.dir == 'vscode-extension'
+      - run: npm ci && npm run build
+        working-directory: ${{ matrix.dir }}
+      - run: npm test
+        if: matrix.dir != 'vscode-extension'
+        working-directory: ${{ matrix.dir }}
+      - run: xvfb-run -a npm test
+        if: matrix.dir == 'vscode-extension'
+        working-directory: ${{ matrix.dir }}
+      - run: npm audit --omit=dev --audit-level=high
+        working-directory: ${{ matrix.dir }}
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh infrastructure/docker/test.sh
+      - uses: ruby/setup-ruby@v1
+        with: { ruby-version: "4.0", bundler-cache: true, working-directory: backend }
+      - run: bundle exec brakeman --force -q && bundle exec bundle-audit check --update
+        working-directory: backend
+  stack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: |
+          printf 'POSTGRES_PASSWORD=ci-only\nJWT_SIGNING_KEY=ci-only-signing-key-0123456789012345\nRUNTIME_TOKEN=ci-only-runtime-token-0123\n' > .env
+          docker compose -f infrastructure/docker/docker-compose.yml --env-file .env up --build -d --wait
+          node infrastructure/docker/smoke.mjs
+          node infrastructure/tests/security.mjs
+          node infrastructure/tests/load.mjs
+      - run: npm ci && npx playwright test
+        working-directory: frontend/unio-studio
+        env: { BROWSER_CHANNEL: chrome }
+      - run: helm lint infrastructure/helm/unio-factory

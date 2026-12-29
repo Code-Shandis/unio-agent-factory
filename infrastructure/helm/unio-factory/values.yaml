@@ -1,0 +1,14 @@
+# PostgreSQL (with the pgvector extension) and Redis are external (managed) services.
+images:
+  backend: ghcr.io/example/unio-factory-backend:0.1.0
+  runtime: ghcr.io/example/unio-factory-runtime:0.1.0
+  web: ghcr.io/example/unio-factory-web:0.1.0
+replicas: { api: 2, worker: 1, web: 2 }
+# Existing secrets, created outside the chart (vault / external-secrets).
+# backend: DATABASE_URL, REDIS_URL, RUNTIME_TOKEN, JWT_SIGNING_KEY, UNIO_MCP_*
+# runtime: RUNTIME_TOKEN, ANTHROPIC_API_KEY and other provider keys, UNIO_SECRET_*, optionally VAULT_* and EMBEDDING_*
+# Optional in either: OIDC_* (backend) and OTEL_EXPORTER_OTLP_ENDPOINT. The sandbox gets no secret at all.
+backendSecret: unio-factory-backend
+runtimeSecret: unio-factory-runtime
+allowRegistration: false
+ingress: { enabled: false, host: factory.example.com, className: nginx, tlsSecret: factory-tls }

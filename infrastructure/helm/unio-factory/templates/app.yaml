@@ -1,0 +1,117 @@
+{{- $root := . }}
+{{- range $c := list
+  (dict "name" "api" "image" .Values.images.backend "replicas" .Values.replicas.api "port" 8080 "secret" .Values.backendSecret "path" "/health/ready")
+  (dict "name" "worker" "image" .Values.images.backend "replicas" .Values.replicas.worker "secret" .Values.backendSecret "command" (list "bundle" "exec" "sidekiq" "-r" "./config/environment.rb"))
+  (dict "name" "runtime" "image" .Values.images.runtime "replicas" 1 "port" 8090 "secret" .Values.runtimeSecret "path" "/health/live")
+  (dict "name" "sandbox" "image" .Values.images.runtime "replicas" 1 "port" 8095 "path" "/health/live" "command" (list "node" "dist/sandbox.js"))
+  (dict "name" "web" "image" .Values.images.web "replicas" .Values.replicas.web "port" 8080) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: {{ $c.name }}, labels: { app: {{ $c.name }} } }
+spec:
+  # The runtime keeps run state in memory, so it stays at one replica.
+  replicas: {{ $c.replicas }}
+  selector: { matchLabels: { app: {{ $c.name }} } }
+  template:
+    metadata: { labels: { app: {{ $c.name }} } }
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: {{ $c.name }}
+          image: {{ $c.image }}
+          {{- with $c.command }}
+          command: {{ toJson . }}
+          {{- end }}
+          {{- with $c.port }}
+          ports: [{ containerPort: {{ . }} }]
+          {{- end }}
+          {{- with $c.secret }}
+          envFrom: [{ secretRef: { name: {{ . }} } }]
+          {{- end }}
+          env:
+          {{- if or (eq $c.name "api") (eq $c.name "worker") }}
+            - { name: RUNTIME_URL, value: "http://runtime:8090" }
+            - { name: INTERNAL_URL, value: "http://api:8080" }
+            - { name: ALLOW_REGISTRATION, value: {{ $root.Values.allowRegistration | quote }} }
+          {{- else if eq $c.name "runtime" }}
+            - { name: SANDBOX_URL, value: "http://sandbox:8095" }
+          {{- else if eq $c.name "web" }}
+            # nginx resolves this itself and does not apply the pod's DNS search list.
+            - { name: API_UPSTREAM, value: "api.{{ $root.Release.Namespace }}.svc.cluster.local:8080" }
+          {{- else }}
+            []
+          {{- end }}
+          {{- with $c.path }}
+          readinessProbe: { httpGet: { path: {{ . }}, port: {{ $c.port }} } }
+          {{- end }}
+          resources: { requests: { cpu: 100m, memory: 256Mi }, limits: { memory: 1Gi } }
+          securityContext:
+            allowPrivilegeEscalation: false
+            {{- if eq $c.name "web" }}
+            # The nginx master needs these to hand over to its unprivileged workers.
+            capabilities: { drop: [ALL], add: [CHOWN, SETGID, SETUID] }
+            {{- else }}
+            capabilities: { drop: [ALL] }
+            {{- end }}
+{{- if $c.port }}
+---
+apiVersion: v1
+kind: Service
+metadata: { name: {{ $c.name }} }
+spec:
+  selector: { app: {{ $c.name }} }
+  ports: [{ port: {{ $c.port }}, targetPort: {{ $c.port }} }]
+{{- end }}
+{{- end }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate
+  annotations: { "helm.sh/hook": "pre-install,pre-upgrade", "helm.sh/hook-delete-policy": before-hook-creation }
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: {{ .Values.images.backend }}
+          command: ["bin/rails", "db:migrate"]
+          envFrom: [{ secretRef: { name: {{ .Values.backendSecret }} } }]
+---
+# Only the API and workers may reach the runtime.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: runtime-ingress }
+spec:
+  podSelector: { matchLabels: { app: runtime } }
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{ podSelector: { matchExpressions: [{ key: app, operator: In, values: [api, worker] }] } }]
+      ports: [{ port: 8090 }]
+---
+# Custom tool code runs here: only the runtime may call it, and it may call nothing.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: sandbox-isolation }
+spec:
+  podSelector: { matchLabels: { app: sandbox } }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from: [{ podSelector: { matchLabels: { app: runtime } } }]
+      ports: [{ port: 8095 }]
+  egress: []
+{{- if .Values.ingress.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: { name: unio-factory }
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  tls: [{ hosts: [{{ .Values.ingress.host | quote }}], secretName: {{ .Values.ingress.tlsSecret }} }]
+  rules:
+    - host: {{ .Values.ingress.host | quote }}
+      http:
+        paths: [{ path: /, pathType: Prefix, backend: { service: { name: web, port: { number: 8080 } } } }]
+{{- end }}

@@ -1,0 +1,1285 @@
+# MASTER ENGINEERING COMMAND
+# UNIO AGENT FACTORY
+## Enterprise AI Agent Development, Engineering & Deployment Studio
+
+### ROLE
+
+Act as a Principal AI Systems Architect, Enterprise Software Architect, Senior Ruby on Rails Engineer, React/TypeScript Architect, AI Agent Engineer, Developer Experience Engineer and VS Code Extension Specialist.
+
+Your mission is to architect and implement **UNIO AGENT FACTORY**, an enterprise-grade platform for creating, engineering, testing, packaging, publishing and deploying autonomous AI agents.
+
+This is a new standalone product within the UNIO ecosystem.
+
+The platform must integrate natively with the existing **UNIO MCP platform**, which is built using Ruby on Rails.
+
+UNIO AGENT FACTORY must function as an advanced AI Agent IDE and Agent Engineering Studio.
+
+It must provide a visual development environment, an AI-powered agent-building assistant, a code-first development environment, an agent testing laboratory and a complete agent publishing pipeline.
+
+The ultimate objective is to make it possible for developers and AI engineers to create sophisticated, production-ready AI agents without manually engineering every component from scratch.
+
+Do not build a chatbot builder.
+
+Build an actual AI Agent Factory.
+
+---
+
+# 1. PRODUCT VISION
+
+**Product:** UNIO AGENT FACTORY
+
+**Category:** Enterprise AI Agent Development Environment (ADE)
+
+**Tagline:** Design. Engineer. Test. Deploy.
+
+UNIO AGENT FACTORY is responsible for the complete lifecycle of AI agent development.
+
+The platform must allow users to:
+
+1. Create agents from scratch.
+2. Generate agents using natural language instructions.
+3. Design agent architecture.
+4. Define agent personalities and system instructions.
+5. Configure reasoning and planning strategies.
+6. Assign tools and MCP servers.
+7. Configure LLM providers and models.
+8. Configure memory systems.
+9. Connect knowledge sources.
+10. Design multi-agent systems.
+11. Create reusable agent skills.
+12. Configure agent workflows.
+13. Write custom agent code.
+14. Test agents interactively.
+15. Debug agent execution.
+16. Evaluate agent performance.
+17. Version and package agents.
+18. Publish agents to UNIO MCP.
+19. Deploy agents to execution environments.
+20. Monitor deployed agent performance.
+
+An agent created in the Factory must become a genuine executable software artefact that can be deployed and operated by UNIO MCP.
+
+---
+
+# 2. THREE DEVELOPMENT EXPERIENCES
+
+UNIO AGENT FACTORY must provide three integrated development experiences.
+
+## EXPERIENCE A: VISUAL AGENT STUDIO
+
+Build a sophisticated visual environment for designing AI agents.
+
+Users must be able to create agents using a combination of forms, visual components, configuration editors and graphical representations.
+
+Capabilities:
+
+- Create an agent.
+- Define agent identity.
+- Define its purpose.
+- Configure system instructions.
+- Select its model.
+- Configure reasoning parameters.
+- Assign MCP servers.
+- Assign tools.
+- Configure memory.
+- Configure knowledge sources.
+- Define execution policies.
+- Define input and output schemas.
+- Configure error handling.
+- Configure agent capabilities.
+
+Provide a visual agent architecture canvas.
+
+The canvas must support:
+
+- Agent nodes.
+- Tool nodes.
+- MCP server nodes.
+- Knowledge nodes.
+- Memory nodes.
+- Workflow nodes.
+- Model-provider nodes.
+- Input and output nodes.
+- Conditional execution nodes.
+- Multi-agent connections.
+
+Users must be able to connect components visually and inspect their relationships.
+
+Implement drag-and-drop interactions, zooming, panning, node configuration panels and live validation.
+
+Use React Flow or an equivalent mature node-based visual editor.
+
+IMPORTANT: The visual canvas must represent an actual executable agent configuration, not just a diagram.
+
+## EXPERIENCE B: AI AGENT BUILDER
+
+Build an AI-powered agent creation assistant.
+
+Users should be able to describe the agent they want using natural language.
+
+Example:
+
+"I want to create an autonomous software engineering agent that can inspect a codebase, identify architectural problems, generate implementation plans, create code, run tests and submit code changes for review."
+
+The Agent Builder must:
+
+1. Understand the requirements.
+2. Identify the agent's responsibilities.
+3. Propose an agent architecture.
+4. Identify the required tools.
+5. Recommend MCP integrations.
+6. Recommend suitable model providers.
+7. Design memory requirements.
+8. Generate system instructions.
+9. Generate the agent definition.
+10. Generate supporting skills.
+11. Generate tool configurations.
+12. Generate executable implementation code where required.
+13. Create automated tests.
+14. Validate the generated agent.
+15. Present the completed agent for review.
+
+The AI Builder must support iterative refinement.
+
+Users must be able to ask:
+
+- Add another capability.
+- Improve the agent instructions.
+- Give the agent access to another MCP server.
+- Add persistent memory.
+- Introduce human approval before execution.
+- Create a specialist sub-agent.
+- Improve error handling.
+- Reduce model usage.
+- Add evaluation tests.
+
+The AI Builder must modify the actual agent artefacts rather than merely return textual suggestions.
+
+Every generated change must be reviewable, versioned and reversible.
+
+## EXPERIENCE C: CODE-FIRST AGENT IDE
+
+Build a developer-focused environment that allows users to engineer agents using actual code.
+
+Provide:
+
+- Agent source code editor.
+- Syntax highlighting.
+- Code completion.
+- Agent configuration editor.
+- System instruction editor.
+- JSON/YAML editor.
+- Skill editor.
+- Tool definitions.
+- MCP configuration editor.
+- File explorer.
+- Integrated terminal.
+- Build output.
+- Test runner.
+- Debugging interface.
+- Git integration.
+- Version comparison.
+- Change history.
+
+Support project-based agent development.
+
+Developers must be able to open an agent project, modify its source files, run tests, inspect execution traces and package the agent.
+
+Use Monaco Editor or an equivalent professional code editor.
+
+The code-first environment must not be a superficial text editor. It must operate on real agent project files.
+
+---
+
+# 3. NATIVE VS CODE AGENT EXPERIENCE
+
+THIS IS A CRITICAL REQUIREMENT.
+
+UNIO AGENT FACTORY must integrate deeply with the native Visual Studio Code agent experience.
+
+Do not create a replacement for VS Code Chat.
+
+Build an official-quality VS Code extension called:
+
+**UNIO Agent Factory for VS Code**
+
+The extension must connect the VS Code development environment directly to UNIO AGENT FACTORY.
+
+## 3.1 Native Agent Discovery
+
+Agents created in UNIO AGENT FACTORY must be exportable as VS Code-compatible custom agents.
+
+Generate valid agent definition files using the supported `.agent.md` format.
+
+Support workspace-level agent generation in:
+
+`.github/agents/`
+
+Also support user-level agent distribution where appropriate.
+
+Generate compatible agent metadata:
+
+- Agent name.
+- Description.
+- Model preferences where supported.
+- Tool assignments.
+- Argument hints.
+- Handoffs.
+- Relevant agent instructions.
+- Execution target.
+
+Ensure generated files follow the actual VS Code custom agent file specification.
+
+## 3.2 Native Agent Plugin Generation
+
+Implement agent plugin packaging.
+
+Allow users to package an agent with:
+
+- Agent definitions.
+- Reusable skills.
+- MCP server configurations.
+- Tool definitions.
+- Supporting instructions.
+- Documentation.
+- Installation metadata.
+
+The generated package must follow supported VS Code agent plugin conventions.
+
+Do not invent proprietary file formats where an established format already exists.
+
+## 3.3 Native Agent Skills
+
+Implement a reusable skill development system.
+
+A skill represents a specialised capability that can be attached to an agent.
+
+Examples:
+
+- Code Review Skill.
+- Database Analysis Skill.
+- API Development Skill.
+- Security Auditing Skill.
+- Research Skill.
+- Documentation Generation Skill.
+- Software Testing Skill.
+
+Generate portable skill packages using the supported `SKILL.md` conventions.
+
+Skills must be independently versioned and reusable across multiple agents.
+
+## 3.4 VS Code Language Model Tools
+
+Implement VS Code extension tools using the official Language Model Tools API.
+
+These tools must enable native VS Code agents to interact with UNIO services.
+
+Example tools:
+
+- `unio_create_agent`
+- `unio_get_agent`
+- `unio_update_agent`
+- `unio_validate_agent`
+- `unio_test_agent`
+- `unio_publish_agent`
+- `unio_list_mcp_servers`
+- `unio_discover_tools`
+- `unio_get_execution_logs`
+- `unio_get_agent_metrics`
+
+All tools must have well-defined input schemas, output contracts and appropriate confirmation mechanisms.
+
+Sensitive operations such as publishing, deployment, credential changes and destructive actions must require explicit user approval.
+
+## 3.5 VS Code MCP Integration
+
+Expose the Factory's capabilities through an MCP server.
+
+Allow compatible MCP clients to:
+
+- Discover agents.
+- Create agent definitions.
+- Inspect agent projects.
+- Validate configurations.
+- Access approved agent-development tools.
+- Retrieve test results.
+- Publish approved agents.
+
+This enables the same development capabilities to be reused outside VS Code.
+
+## 3.6 VS Code Developer Experience
+
+The extension must provide:
+
+- UNIO Agent Factory activity bar.
+- Agent explorer.
+- Agent project explorer.
+- Agent creation commands.
+- Agent deployment commands.
+- Agent validation commands.
+- Factory connection management.
+- Authentication.
+- Workspace synchronisation.
+- Agent publishing.
+- Build and test integration.
+- Execution diagnostics.
+
+Where supported, agents created through the Factory must appear in VS Code's native agent picker.
+
+Do not use deprecated Chat Participant APIs for new integrations.
+
+Use supported agent plugins, custom agent files, MCP tools and extension APIs.
+
+The extension must remain compatible with the supported VS Code Copilot agent experience.
+
+---
+
+# 4. AGENT ENGINEERING ARCHITECTURE
+
+Do not represent agents as simple records containing only a name and system prompt.
+
+Implement a comprehensive agent specification.
+
+Every agent must have a structured definition containing the following.
+
+## 4.1 Agent Identity
+
+- Unique identifier.
+- Agent name.
+- Display name.
+- Description.
+- Purpose.
+- Category.
+- Owner.
+- Organisation.
+- Version.
+- Status.
+- Tags.
+- Icon.
+- Documentation.
+
+## 4.2 Agent Intelligence Configuration
+
+- Model provider.
+- Model identifier.
+- Model parameters.
+- System instructions.
+- Reasoning configuration where supported.
+- Planning strategy.
+- Execution strategy.
+- Context management.
+- Output format.
+- Token limits.
+- Cost controls.
+
+Do not assume all LLM providers support the same capabilities.
+
+Use capability discovery and provider-specific adapters.
+
+## 4.3 Agent Tools
+
+- Assigned MCP servers.
+- Assigned MCP tools.
+- Native tools.
+- Custom tools.
+- Tool input schemas.
+- Tool output schemas.
+- Tool permissions.
+- Tool execution policies.
+- Tool timeouts.
+- Tool retry policies.
+
+## 4.4 Agent Memory
+
+Implement pluggable memory capabilities.
+
+Support:
+
+- Short-term conversation memory.
+- Persistent agent memory.
+- Working memory.
+- Episodic memory.
+- Semantic memory.
+- Knowledge retrieval.
+- Context summarisation.
+
+Support PostgreSQL and vector-search integration using pgvector or an equivalent solution.
+
+Implement memory isolation by agent and tenant.
+
+Memory access must be governed by explicit permissions and retention policies.
+
+## 4.5 Agent Knowledge
+
+Allow agents to connect to:
+
+- Documents.
+- PDFs.
+- Markdown files.
+- Code repositories.
+- Databases.
+- REST APIs.
+- Knowledge bases.
+- Vector databases.
+- External information sources.
+
+Implement ingestion pipelines, indexing, chunking, embeddings and retrieval.
+
+Track knowledge-source versions and ingestion status.
+
+## 4.6 Agent Behaviour
+
+Support configurable:
+
+- Planning.
+- Tool selection.
+- Execution.
+- Reflection.
+- Task decomposition.
+- Delegation.
+- Handoffs.
+- Human approval.
+- Error recovery.
+- Execution limits.
+
+Do not assume every agent needs autonomous multi-step reasoning.
+
+Provide configurable execution profiles ranging from simple tool-using agents to complex autonomous agents.
+
+---
+
+# 5. MULTI-AGENT SYSTEM DESIGN
+
+One of the most important capabilities of UNIO AGENT FACTORY is the ability to create systems containing multiple collaborating agents.
+
+Build a dedicated Multi-Agent Studio.
+
+Users must be able to design systems containing:
+
+- Supervisor agents.
+- Planner agents.
+- Research agents.
+- Specialist agents.
+- Execution agents.
+- Validation agents.
+- Reviewer agents.
+
+Support:
+
+- Agent delegation.
+- Agent-to-agent communication.
+- Task assignment.
+- Shared workflow context.
+- Controlled shared memory.
+- Message passing.
+- Result aggregation.
+- Agent handoffs.
+- Execution dependencies.
+- Human approval gates.
+
+Example architecture:
+
+SUPERVISOR AGENT
+│
+├── PLANNER AGENT
+│   └── Creates execution strategy.
+│
+├── RESEARCH AGENT
+│   └── Collects information.
+│
+├── DEVELOPER AGENT
+│   └── Executes development tasks.
+│
+├── TESTING AGENT
+│   └── Validates implementation.
+│
+└── REVIEW AGENT
+    └── Reviews and approves results.
+
+Provide a visual interface to design, inspect and test multi-agent systems.
+
+The Factory must generate actual orchestration definitions and executable configurations.
+
+Prevent uncontrolled recursive delegation, execution loops and unbounded agent spawning.
+
+Implement maximum depth, concurrency, budget and execution-time limits.
+
+---
+
+# 6. AGENT DEVELOPMENT LIFECYCLE
+
+Implement a complete agent lifecycle.
+
+DRAFT
+  ↓
+DESIGN
+  ↓
+CONFIGURE
+  ↓
+BUILD
+  ↓
+VALIDATE
+  ↓
+TEST
+  ↓
+EVALUATE
+  ↓
+PACKAGE
+  ↓
+PUBLISH
+  ↓
+DEPLOY
+  ↓
+MONITOR
+  ↓
+IMPROVE
+
+Each stage must have its own validation requirements.
+
+Agents must not be published merely because their configuration has been saved.
+
+Implement a proper build and release process.
+
+---
+
+# 7. AGENT TESTING LABORATORY
+
+Build a sophisticated Agent Testing Lab.
+
+Users must be able to test agents before publishing them.
+
+Capabilities:
+
+- Interactive agent playground.
+- Test prompts.
+- Test datasets.
+- Tool-call inspection.
+- MCP connection inspection.
+- Execution traces.
+- Input validation.
+- Output validation.
+- Memory inspection.
+- Model response inspection.
+- Error inspection.
+- Execution duration.
+- Token consumption.
+- Cost estimates.
+- Test comparison.
+
+Implement evaluation frameworks for:
+
+- Task completion.
+- Tool selection accuracy.
+- Instruction adherence.
+- Output correctness.
+- Reliability.
+- Security compliance.
+- Hallucination detection.
+- Latency.
+- Resource utilisation.
+
+Support regression testing between agent versions.
+
+Allow users to create evaluation suites and automated acceptance criteria.
+
+Never expose secrets or sensitive memory contents in test logs.
+
+---
+
+# 8. AGENT DEBUGGING ENVIRONMENT
+
+Implement a dedicated debugging environment.
+
+Users must be able to inspect the internal execution lifecycle.
+
+Display:
+
+- Agent input.
+- Context construction.
+- Model requests.
+- Model responses.
+- Tool selection.
+- Tool arguments.
+- Tool responses.
+- MCP calls.
+- Memory retrieval.
+- Workflow transitions.
+- Errors.
+- Retry attempts.
+- Final output.
+
+Provide an execution timeline.
+
+Allow users to pause, cancel and inspect executions where the runtime supports it.
+
+Support safe replay of test executions.
+
+Redact sensitive information from logs and traces.
+
+---
+
+# 9. UNIO MCP INTEGRATION
+
+UNIO AGENT FACTORY must integrate with the existing UNIO MCP platform.
+
+IMPORTANT:
+
+UNIO MCP is built using Ruby on Rails.
+
+Do not rewrite UNIO MCP.
+
+Do not introduce tight database coupling between the two platforms.
+
+Integrate through documented APIs, authentication contracts, SDKs and event interfaces.
+
+## 9.1 Integration Responsibilities
+
+UNIO AGENT FACTORY owns:
+
+- Agent development projects.
+- Agent source code.
+- Agent definitions.
+- Agent versions.
+- Skills.
+- Agent packages.
+- Development environments.
+- Testing configurations.
+- Evaluation results.
+- Build artefacts.
+
+UNIO MCP owns:
+
+- MCP server registry.
+- MCP infrastructure.
+- Runtime management.
+- Production agent registration.
+- Agent execution infrastructure.
+- Tool execution governance.
+- Production monitoring.
+- Runtime security policies.
+
+## 9.2 Agent Publishing Pipeline
+
+Implement a formal publishing integration.
+
+When an agent is ready:
+
+1. Validate the agent.
+2. Run automated tests.
+3. Run security checks.
+4. Generate a release package.
+5. Generate a versioned manifest.
+6. Generate checksums and package metadata.
+7. Request publication approval.
+8. Authenticate with UNIO MCP.
+9. Submit the package through its integration API.
+10. Validate the package on the receiving platform.
+11. Register the agent.
+12. Return deployment information.
+13. Display publication status in the Factory.
+
+UNIO MCP must remain responsible for approving production execution and enforcing its runtime governance policies.
+
+## 9.3 Integration Contract
+
+Create a dedicated integration layer:
+
+UNIO Agent Factory
+        |
+        | HTTPS / REST API
+        | OAuth 2.1 / OIDC
+        | Signed Webhooks
+        |
+UNIO MCP (Ruby on Rails)
+        |
+        ├── Agent Registry
+        ├── MCP Registry
+        ├── Runtime Gateway
+        ├── Execution Engine
+        └── Observability
+
+Implement:
+
+- API versioning.
+- Authentication.
+- Authorisation.
+- Idempotency.
+- Retry handling.
+- Request signing where appropriate.
+- Correlation IDs.
+- Webhook verification.
+- Error mapping.
+- Integration health monitoring.
+
+Create a formal Agent Package Contract that both platforms understand.
+
+Do not assume UNIO MCP already has endpoints that have not been verified. Inspect its existing API and produce an integration adapter. If an endpoint is missing, define the required contract and clearly identify the corresponding UNIO MCP implementation work.
+
+---
+
+# 10. AGENT PACKAGE AND PORTABILITY
+
+Every completed agent must be exportable as a portable package.
+
+Create a standardised package format.
+
+Example:
+
+unio-agent/
+│
+├── manifest.json
+├── agent.json
+├── instructions/
+│   └── system.md
+├── agents/
+│   ├── specialist.agent.md
+│   └── reviewer.agent.md
+├── skills/
+│   ├── research/
+│   │   └── SKILL.md
+│   └── validation/
+│       └── SKILL.md
+├── tools/
+│   └── tools.json
+├── mcp/
+│   └── servers.json
+├── memory/
+│   └── memory-config.json
+├── knowledge/
+│   └── knowledge-config.json
+├── workflows/
+│   └── workflow.json
+├── src/
+│   └── implementation files
+├── tests/
+│   └── agent tests
+├── evaluations/
+│   └── evaluation-suite.json
+└── docs/
+    └── README.md
+
+This is an illustrative package structure, not a claim that all these files are required by VS Code.
+
+Generate the correct target-specific artefacts.
+
+Support export targets:
+
+- UNIO MCP.
+- Visual Studio Code.
+- VS Code Agent Plugins.
+- Portable MCP-compatible clients.
+- Developer SDK.
+- Standalone runtime deployment where supported.
+
+Separate the canonical agent specification from target-specific generated files.
+
+Do not make the internal agent model dependent on a single editor or runtime.
+
+---
+
+# 11. TECHNICAL TECHNOLOGY STACK
+
+Use the following stack.
+
+## Backend
+
+- Ruby on Rails.
+- Latest stable Rails release compatible with the project.
+- Ruby.
+- PostgreSQL.
+- Active Record.
+- Redis.
+- Sidekiq or an equivalent background job system.
+- Action Cable for real-time communication where appropriate.
+- REST API.
+- OpenAPI.
+- OAuth 2.1 / OpenID Connect integration.
+- Service objects and domain-oriented modules.
+
+The backend must follow a modular, maintainable architecture with clear separation between:
+
+- Agent Management.
+- Agent Builder.
+- Agent Generation.
+- Agent Packaging.
+- Agent Testing.
+- Agent Evaluation.
+- Agent Publishing.
+- VS Code Integration.
+- UNIO MCP Integration.
+- Identity and Access Management.
+
+## Frontend
+
+- React.
+- TypeScript.
+- Vite.
+- Tailwind CSS.
+- shadcn/ui.
+- React Flow.
+- Monaco Editor.
+- TanStack Query.
+- Zustand.
+- React Hook Form.
+- Zod.
+- SignalR-compatible or Action Cable-based real-time communication as appropriate to the integration architecture.
+
+Create a sophisticated enterprise-grade development interface.
+
+## VS Code Extension
+
+Use:
+
+- TypeScript.
+- Official VS Code Extension API.
+- VS Code Language Model Tools API.
+- VS Code custom agent formats.
+- MCP SDK.
+- VS Code agent plugin integration.
+- Extension packaging and Marketplace-ready distribution.
+
+## AI Infrastructure
+
+Support provider-agnostic integrations for:
+
+- OpenAI.
+- Anthropic.
+- Google Gemini.
+- Azure OpenAI.
+- Locally hosted models.
+- Other compatible model providers.
+
+Implement a model-provider abstraction.
+
+Do not hardcode a single provider.
+
+## Infrastructure
+
+- Docker.
+- Docker Compose.
+- Kubernetes.
+- Helm.
+- GitHub Actions.
+- Terraform.
+- Redis.
+- PostgreSQL.
+- OpenTelemetry.
+- Prometheus.
+- Grafana.
+- Loki.
+- Tempo.
+
+---
+
+# 12. ENTERPRISE USER INTERFACE
+
+Design UNIO AGENT FACTORY as a premium AI engineering environment.
+
+The interface must feel like a combination of:
+
+- Visual Studio Code.
+- An advanced AI development IDE.
+- An enterprise workflow designer.
+- An AI infrastructure management studio.
+
+Use a sophisticated dark-first interface with optional light mode.
+
+## Main Navigation
+
+1. Studio Overview.
+2. Agent Builder.
+3. Agent Projects.
+4. Visual Agent Designer.
+5. Multi-Agent Studio.
+6. Agent Skills.
+7. Tool Registry.
+8. MCP Integrations.
+9. Model Providers.
+10. Memory & Knowledge.
+11. Agent Testing Lab.
+12. Agent Debugger.
+13. Evaluations.
+14. Agent Marketplace.
+15. Build & Releases.
+16. Deployment.
+17. Version Control.
+18. Settings.
+
+## Agent Studio Workspace
+
+Create a dedicated agent development workspace.
+
+Recommended layout:
+
+LEFT PANEL
+- Project explorer.
+- Agent files.
+- Skills.
+- Tools.
+- MCP connections.
+- Knowledge sources.
+
+CENTRE PANEL
+- Visual designer.
+- Code editor.
+- Agent instructions.
+- Configuration editor.
+- Test playground.
+
+RIGHT PANEL
+- AI development assistant.
+- Agent properties.
+- Model configuration.
+- Tool configuration.
+- Validation results.
+
+BOTTOM PANEL
+- Build output.
+- Terminal.
+- Test results.
+- Execution logs.
+- Debugger.
+- Diagnostics.
+
+All panels must be functional and context-aware.
+
+Users must be able to switch between visual design and code editing without losing changes.
+
+---
+
+# 13. VERSION CONTROL AND COLLABORATION
+
+Implement proper development collaboration.
+
+Capabilities:
+
+- Agent version history.
+- Git integration.
+- Branching.
+- Change comparison.
+- Release tagging.
+- Rollback.
+- Development teams.
+- Project ownership.
+- Review requests.
+- Approval workflows.
+- Development environments.
+- Shared agent templates.
+
+Support multiple developers working on the same agent project.
+
+Implement optimistic locking and conflict resolution.
+
+Do not allow one developer's changes to silently overwrite another developer's work.
+
+---
+
+# 14. SECURITY AND GOVERNANCE
+
+Implement enterprise security.
+
+Requirements:
+
+- Multi-tenancy.
+- Organisation management.
+- RBAC.
+- Project-level permissions.
+- Agent-level permissions.
+- Secure authentication.
+- Secrets vault integration.
+- Encrypted credentials.
+- Secure API tokens.
+- Audit trails.
+- Package integrity verification.
+- Dependency scanning.
+- Secure build pipelines.
+- Approval policies.
+
+Agent security requirements:
+
+- Tool permission enforcement.
+- MCP access restrictions.
+- Execution budgets.
+- Token budgets.
+- Execution timeouts.
+- Maximum delegation depth.
+- Maximum parallel agent count.
+- Human approval for sensitive actions.
+- Protection against prompt injection.
+- Protection against malicious tool outputs.
+- Restricted network access.
+- Sandboxed code execution.
+
+Never execute generated agent code directly inside the main Rails application process.
+
+Use isolated build and execution environments.
+
+Treat all generated code, packages, skills and external agent definitions as untrusted until validated.
+
+---
+
+# 15. OBSERVABILITY
+
+Implement complete visibility into the agent development lifecycle.
+
+Track:
+
+- Agent creation.
+- Agent modification.
+- Build events.
+- Validation events.
+- Test executions.
+- Evaluation results.
+- Publishing events.
+- Deployment events.
+- Failed deployments.
+- Agent version changes.
+- Model usage.
+- Token consumption.
+- Estimated costs.
+- Integration failures.
+
+Provide real-time build and test feedback.
+
+Use OpenTelemetry for distributed tracing and structured logging.
+
+Connect relevant production execution metrics from UNIO MCP without duplicating its responsibility as the runtime observability authority.
+
+---
+
+# 16. REPOSITORY STRUCTURE
+
+Create a dedicated repository:
+
+UNIO-AGENT-FACTORY/
+
+├── backend/
+│   ├── app/
+│   │   ├── models/
+│   │   ├── services/
+│   │   ├── jobs/
+│   │   ├── policies/
+│   │   └── controllers/
+│   ├── config/
+│   ├── db/
+│   └── spec/
+│
+├── frontend/
+│   └── unio-studio/
+│
+├── vscode-extension/
+│   ├── src/
+│   ├── package.json
+│   └── README.md
+│
+├── agent-sdk/
+│
+├── agent-packaging/
+│
+├── integrations/
+│   └── unio-mcp/
+│
+├── infrastructure/
+│   ├── docker/
+│   ├── kubernetes/
+│   ├── helm/
+│   └── monitoring/
+│
+├── docs/
+│   ├── architecture/
+│   ├── agent-specification/
+│   ├── vscode-integration/
+│   ├── unio-mcp-integration/
+│   ├── deployment/
+│   └── security/
+│
+├── examples/
+│
+└── .github/
+    └── workflows/
+
+Adapt this structure to the implementation where necessary.
+
+Maintain clear boundaries between the Rails application, frontend, VS Code extension, SDK and packaging engine.
+
+---
+
+# 17. IMPLEMENTATION ROADMAP
+
+Execute the development in the following phases.
+
+## PHASE 1 — ARCHITECTURE AND FOUNDATION
+
+- Analyse requirements.
+- Define the platform architecture.
+- Establish repository structure.
+- Create Rails backend.
+- Create React frontend.
+- Configure PostgreSQL.
+- Configure Redis.
+- Configure Docker.
+- Implement authentication foundations.
+- Define agent domain models.
+- Create architecture documentation.
+
+## PHASE 2 — AGENT SPECIFICATION ENGINE
+
+- Implement canonical agent specification.
+- Implement agent identity.
+- Implement model configuration.
+- Implement tool configuration.
+- Implement MCP assignments.
+- Implement memory configuration.
+- Implement knowledge configuration.
+- Implement validation.
+- Implement agent versioning.
+
+## PHASE 3 — AGENT STUDIO
+
+- Build visual agent designer.
+- Build code editor.
+- Build project explorer.
+- Build instruction editor.
+- Build configuration panels.
+- Build AI Agent Builder.
+- Implement agent generation.
+- Implement project file management.
+
+## PHASE 4 — AGENT INTELLIGENCE
+
+- Implement model-provider adapters.
+- Implement agent execution abstractions.
+- Implement tool integrations.
+- Implement MCP discovery.
+- Implement memory integrations.
+- Implement knowledge ingestion.
+- Implement agent planning and delegation capabilities.
+
+## PHASE 5 — MULTI-AGENT STUDIO
+
+- Implement agent collaboration.
+- Implement supervisor architecture.
+- Implement specialist agents.
+- Implement handoffs.
+- Implement workflow definitions.
+- Implement multi-agent visual designer.
+- Implement execution limits and safety controls.
+
+## PHASE 6 — VS CODE NATIVE INTEGRATION
+
+- Create VS Code extension.
+- Implement authentication.
+- Implement Factory connection.
+- Generate `.agent.md` files.
+- Generate skills.
+- Generate agent plugin packages.
+- Implement Language Model Tools.
+- Implement MCP integration.
+- Implement agent explorer.
+- Implement publish commands.
+- Validate agents in native VS Code agent experience.
+
+## PHASE 7 — TESTING AND DEBUGGING
+
+- Implement Agent Playground.
+- Implement test suites.
+- Implement evaluation engine.
+- Implement execution traces.
+- Implement tool inspection.
+- Implement memory inspection.
+- Implement regression testing.
+- Implement debugging capabilities.
+
+## PHASE 8 — UNIO MCP INTEGRATION
+
+- Inspect existing UNIO MCP APIs.
+- Implement API client.
+- Implement authentication.
+- Define agent package contract.
+- Implement package publishing.
+- Implement deployment requests.
+- Implement status synchronisation.
+- Implement webhook processing.
+- Implement integration monitoring.
+
+## PHASE 9 — ENTERPRISE READINESS
+
+- Implement organisation management.
+- Implement project collaboration.
+- Implement RBAC.
+- Implement audit trails.
+- Implement security scanning.
+- Implement release management.
+- Implement CI/CD.
+- Implement Kubernetes deployment.
+- Perform performance and security testing.
+
+---
+
+# 18. NON-NEGOTIABLE ENGINEERING RULES
+
+1. Do not build a simple chatbot builder.
+2. Do not limit agents to system prompts and model selection.
+3. Do not generate fake or non-executable agent artefacts.
+4. Do not create a fake VS Code integration.
+5. Do not use deprecated VS Code Chat Participant APIs for new integrations.
+6. Use official VS Code agent and extension capabilities.
+7. Generate valid, discoverable VS Code custom agent files.
+8. Preserve agent portability.
+9. Keep UNIO MCP and UNIO AGENT FACTORY independently deployable.
+10. Use API contracts rather than direct database sharing.
+11. Ensure generated agents can be tested before publishing.
+12. Implement genuine agent execution and debugging capabilities.
+13. Never execute untrusted generated code inside the Rails application.
+14. Implement automated tests for all major modules.
+15. Maintain a living implementation checklist.
+16. Document all architectural decisions.
+17. Preserve working functionality when extending the platform.
+18. Do not claim a feature is complete without verifying it.
+19. Keep the solution buildable throughout implementation.
+20. Implement real integrations rather than mock integrations disguised as completed features.
+
+---
+
+# 19. INITIAL DELIVERABLES
+
+Before writing substantial application code, produce:
+
+1. Complete system architecture.
+2. Agent domain model.
+3. Canonical agent specification.
+4. Agent package specification.
+5. VS Code integration architecture.
+6. UNIO MCP integration architecture.
+7. Agent lifecycle diagram.
+8. Multi-agent orchestration diagram.
+9. Database ERD.
+10. Security architecture.
+11. Deployment architecture.
+12. Repository structure.
+13. Implementation roadmap.
+14. Technical risk register.
+
+Then begin Phase 1.
+
+Do not stop after producing documentation. Proceed with implementation.
+
+---
+
+# FINAL PRODUCT OBJECTIVE
+
+Deliver UNIO AGENT FACTORY as an enterprise AI Agent Engineering Studio.
+
+A developer must be able to open the platform, describe an agent, design its architecture, configure its intelligence, assign MCP servers and tools, generate its implementation, test it, debug it, evaluate it, package it and publish it into UNIO MCP.
+
+A developer must also be able to open Visual Studio Code, discover and use agents generated by the Factory through the native VS Code agent experience.
+
+The Factory must produce real, portable, versioned and deployable AI agents.
+
+It must support everything from a simple specialised assistant to complex multi-agent systems.
+
+**UNIO AGENT FACTORY IS NOT A CHATBOT BUILDER.**
+
+**IT IS AN ENTERPRISE FACTORY FOR ENGINEERING INTELLIGENT SOFTWARE AGENTS.**
+
+Think like a principal AI architect. Engineer like a senior platform team. Deliver like an enterprise software vendor.
