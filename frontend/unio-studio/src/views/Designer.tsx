@@ -1,6 +1,7 @@
-import { Background, Controls, Handle, MiniMap, Position, ReactFlow, type Connection, type Edge, type Node, type NodeProps, type ReactFlowInstance } from "@xyflow/react";
+import { Background, Controls, Handle, MiniMap, Panel, Position, ReactFlow, type Connection, type Edge, type Node, type NodeProps, type ReactFlowInstance } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Brain, Cpu, FileText, HardDrives, ListChecks, Robot, SignOut, User, Wrench, type Icon } from "@phosphor-icons/react";
 import { Button, Field, ask } from "../components/ui";
 import { layout, removeNode, setConnection, toGraph } from "../graph";
 import type { Project } from "../project";
@@ -9,13 +10,24 @@ import { useStore } from "../store";
 
 type AgentNodeType = Node<{ kind: string; title: string; meta: string; root: boolean }, "agent">;
 
-function AgentNode({ data }: NodeProps<AgentNodeType>) {
+/** Icon and hue for each kind of node, keyed by the id prefix. */
+const KINDS: Record<string, [Icon, string]> = {
+  agent: [Robot, "agent"], specialist: [User, "agent"], model: [Cpu, "model"], tool: [Wrench, "tool"], server: [HardDrives, "server"],
+  knowledge: [FileText, "knowledge"], memory: [Brain, "memory"], step: [ListChecks, "step"], input: [ArrowRight, "io"], output: [SignOut, "io"],
+};
+
+function AgentNode({ id, data }: NodeProps<AgentNodeType>) {
+  const prefix = id.split(":")[0];
+  const [Glyph, hue] = KINDS[prefix === "agent" && !data.root ? "specialist" : prefix] ?? KINDS.agent;
   return (
-    <div className="agent-node" data-root={data.root}>
+    <div className="agent-node" data-root={data.root} style={{ "--kind": `var(--k-${hue})` } as React.CSSProperties}>
       <Handle type="target" position={Position.Left} />
-      <p className="muted text-[11px]">{data.kind}</p>
-      <p className="truncate font-medium" title={data.title}>{data.title}</p>
-      {data.meta && <p className="muted truncate text-[11px]" title={data.meta}>{data.meta}</p>}
+      <span className="kind-chip"><Glyph size={17} weight="duotone" /></span>
+      <div className="min-w-0 leading-tight">
+        {data.kind && <p className="muted text-[11.5px]">{data.kind}</p>}
+        <p className="truncate font-semibold" title={data.title}>{data.title}</p>
+        {data.meta && <p className="muted truncate text-[11.5px]" title={data.meta}>{data.meta}</p>}
+      </div>
       <Handle type="source" position={Position.Right} />
     </div>
   );
@@ -31,7 +43,7 @@ export function Designer({ project, onSelect }: { project: Project; onSelect: (i
   // Keep the whole graph in view when nodes are added or removed.
   const flow = useRef<ReactFlowInstance<AgentNodeType, Edge> | null>(null);
   useEffect(() => {
-    const frame = requestAnimationFrame(() => flow.current?.fitView({ maxZoom: 1.1, duration: 0 }));
+    const frame = requestAnimationFrame(() => flow.current?.fitView({ maxZoom: 1.1, padding: 0.04, duration: 0 }));
     return () => cancelAnimationFrame(frame);
   }, [nodes.length]);
 
@@ -84,15 +96,20 @@ export function Designer({ project, onSelect }: { project: Project; onSelect: (i
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-line bg-panel px-2 py-1.5">
-        <span className="muted mr-1">Add</span>
-        {["specialist", "step", "tool", "server", "knowledge"].map((k) => <Button key={k} size="sm" onClick={() => add(k)}>+ {k}</Button>)}
-        <Button size="sm" onClick={() => setSpec((s) => { s.memory = { persistent: true, retentionDays: 30 }; })}>+ memory</Button>
-        <span className="muted ml-auto text-xs">Drag between nodes to connect. Delete removes the selection.</span>
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-line bg-panel px-3 py-2">
+        <span className="muted mr-1 font-medium">Add</span>
+        {["specialist", "step", "tool", "server", "knowledge", "memory"].map((k) => {
+          const [Glyph, hue] = KINDS[k];
+          return (
+            <Button key={k} size="sm" aria-label={`+ ${k}`} onClick={() => (k === "memory" ? setSpec((s) => { s.memory = { persistent: true, retentionDays: 30 }; }) : add(k))}>
+              <Glyph size={15} weight="duotone" style={{ color: `var(--k-${hue})` }} />{k}
+            </Button>
+          );
+        })}
       </div>
       <div className="min-h-0 flex-1">
         <ReactFlow
-          nodes={nodes} edges={edges} nodeTypes={nodeTypes} forceColorMode={theme} fitView fitViewOptions={{ maxZoom: 1.1 }} minZoom={0.3} deleteKeyCode={["Delete", "Backspace"]}
+          nodes={nodes} edges={edges} nodeTypes={nodeTypes} forceColorMode={theme} fitView fitViewOptions={{ maxZoom: 1.1, padding: 0.04 }} minZoom={0.3} deleteKeyCode={["Delete", "Backspace"]}
           onNodesChange={(changes) => setNodes((n) => changes.applyTo(n) as AgentNodeType[])}
           onEdgesChange={(changes) => setEdges((e) => changes.applyTo(e))}
           onConnect={connect}
@@ -104,7 +121,8 @@ export function Designer({ project, onSelect }: { project: Project; onSelect: (i
             cut.forEach((e) => setConnection(s, e.source, e.target, false));
             gone.forEach((n) => removeNode(s, n.id));
           })}>
-          <Background gap={20} /><Controls showInteractive={false} /><MiniMap pannable zoomable />
+          <Panel position="top-center"><p className="muted whitespace-nowrap rounded-full border border-line bg-panel px-3 py-1 text-xs">Drag between nodes to connect. Delete removes the selection.</p></Panel>
+          <Background gap={22} size={1.5} /><Controls showInteractive={false} /><MiniMap pannable zoomable style={{ width: 150, height: 100 }} />
         </ReactFlow>
       </div>
     </div>

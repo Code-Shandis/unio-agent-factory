@@ -1,16 +1,24 @@
 @import "tailwindcss";
+@import "@fontsource-variable/figtree";
 
 /* Palette and type decisions are recorded in DESIGN.md. */
 :root {
-  --bg: #0f1114; --panel: #16191e; --raised: #1d2127; --line: #2a2f37; --line-strong: #3b424c;
-  --text: #e8eaed; --muted: #959ca8; --accent: #3ecfb2; --accent-ink: #062b24; --accent-soft: #3ecfb21f;
-  --ok: #5bd081; --warn: #e8b04b; --bad: #f2726f;
+  --bg: #0b0e14; --panel: #121722; --raised: #1a2130; --line: #232c3d; --line-strong: #36425a;
+  --text: #eef1f7; --muted: #99a3b8; --accent: #4fdcc0; --accent-ink: #04251f; --accent-soft: #4fdcc01c;
+  --ok: #62d68a; --warn: #f0b650; --bad: #ff7b78;
+  /* One hue per kind of node, so a graph can be read without reading every label. */
+  --k-agent: #4fdcc0; --k-model: #a99bff; --k-tool: #ffb566; --k-server: #ff8fab; --k-knowledge: #6cbcff;
+  --k-memory: #d99cf5; --k-step: #c6d66b; --k-io: #99a3b8;
+  --shadow: 0 1px 2px #0006, 0 10px 28px -18px #000c;
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --bg: #f4f5f7; --panel: #ffffff; --raised: #f0f2f4; --line: #dfe2e7; --line-strong: #c3c9d1;
-  --text: #171a1f; --muted: #565e6b; --accent: #0b7a68; --accent-ink: #ffffff; --accent-soft: #0b7a6817;
-  --ok: #187a39; --warn: #8a5a00; --bad: #c0302d;
+  --bg: #f5f6fb; --panel: #ffffff; --raised: #eef0f7; --line: #e1e4ee; --line-strong: #c5cbdc;
+  --text: #141927; --muted: #555e74; --accent: #087563; --accent-ink: #ffffff; --accent-soft: #08756314;
+  --ok: #157a38; --warn: #875700; --bad: #bd2b29;
+  --k-agent: #087563; --k-model: #5b48c9; --k-tool: #a35200; --k-server: #b4285a; --k-knowledge: #13639f;
+  --k-memory: #8a35ae; --k-step: #5d6b0c; --k-io: #555e74;
+  --shadow: 0 1px 2px #1419270f, 0 10px 28px -20px #14192733;
   color-scheme: light;
 }
 
@@ -19,32 +27,47 @@
   --color-line-strong: var(--line-strong); --color-ink: var(--text); --color-muted: var(--muted);
   --color-accent: var(--accent); --color-accent-ink: var(--accent-ink); --color-accent-soft: var(--accent-soft);
   --color-ok: var(--ok); --color-warn: var(--warn); --color-bad: var(--bad);
+  --shadow-card: var(--shadow);
 }
 
 html, body, #root { height: 100%; }
-body { background: var(--bg); color: var(--text); font: 13px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
-code, pre, .font-mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 12px; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+body { background: var(--bg); color: var(--text); font: 14px/1.55 "Figtree Variable", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { text-wrap: balance; }
+code, pre, .font-mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 12.5px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 * { scrollbar-color: var(--line-strong) transparent; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width: 15px; height: 15px; vertical-align: -2px; margin-right: 3px; }
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
 
 @layer components {
-  .field { width: 100%; min-height: 30px; border: 1px solid var(--line); border-radius: 6px; padding: 4px 9px; background: var(--bg); color: var(--text); }
+  .field { width: 100%; min-height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 11px; background: var(--bg); color: var(--text); transition: border-color .12s, box-shadow .12s; }
   .field:hover { border-color: var(--line-strong); }
+  .field:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); outline: none; }
+  .field::placeholder { color: color-mix(in srgb, var(--muted) 75%, transparent); }
   textarea.field { resize: vertical; }
+  input[type="file"] { color: var(--muted); }
+  input[type="file"]::file-selector-button { margin-right: 10px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 5px 12px; background: var(--raised); color: var(--text); cursor: pointer; }
   .muted { color: var(--muted); }
   .table { width: 100%; text-align: left; border-collapse: collapse; }
-  .table th { color: var(--muted); font-weight: 500; padding: 4px 12px 6px 0; border-bottom: 1px solid var(--line); }
-  .table td { padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .table th { color: var(--muted); font-weight: 500; font-size: 12.5px; padding: 4px 12px 8px 0; border-bottom: 1px solid var(--line); }
+  .table td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
   .table tr:last-child td { border-bottom: 0; }
 }
 
-.react-flow { --xy-background-color: var(--bg); --xy-edge-stroke: var(--line-strong); --xy-edge-stroke-selected: var(--accent); --xy-minimap-background-color: var(--panel); --xy-minimap-mask-background-color: color-mix(in srgb, var(--bg) 70%, transparent); --xy-minimap-node-background-color: var(--line-strong); }
-.react-flow__minimap { border: 1px solid var(--line); border-radius: 6px; }
-.agent-node { width: 196px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 8px; padding: 7px 10px; text-align: left; }
-.react-flow__node.selected .agent-node { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.agent-node[data-root="true"] { background: var(--accent-soft); border-color: var(--accent); }
-.react-flow__handle { width: 8px; height: 8px; background: var(--line-strong); border: 1px solid var(--panel); }
-.react-flow__controls { box-shadow: none; border: 1px solid var(--line); }
+.react-flow { --xy-background-color: var(--bg); --xy-background-pattern-color: var(--line-strong); --xy-edge-stroke: var(--line-strong); --xy-edge-stroke-width: 1.6; --xy-edge-stroke-selected: var(--accent); --xy-minimap-background-color: var(--panel); --xy-minimap-mask-background-color: color-mix(in srgb, var(--bg) 70%, transparent); --xy-minimap-node-background-color: var(--line-strong); }
+.react-flow__minimap { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.agent-node { width: 200px; display: flex; gap: 10px; align-items: center; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 12px; padding: 9px 11px; text-align: left; box-shadow: var(--shadow); }
+.agent-node:hover { border-color: var(--kind); }
+.react-flow__node.selected .agent-node { border-color: var(--kind); box-shadow: 0 0 0 2px var(--kind); }
+.agent-node[data-root="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
+.kind-chip { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 8px; color: var(--kind); background: color-mix(in srgb, var(--kind) 15%, transparent); }
+.react-flow__handle { width: 9px; height: 9px; background: var(--line-strong); border: 2px solid var(--panel); }
+.react-flow__handle:hover { background: var(--accent); }
+.react-flow__controls { box-shadow: var(--shadow); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .react-flow__controls-button { background: var(--panel); border-color: var(--line); fill: var(--text); }
 .react-flow__edge-textbg { fill: var(--panel); }
 .react-flow__edge-text { fill: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

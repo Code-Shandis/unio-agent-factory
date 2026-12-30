@@ -1,7 +1,12 @@
+import {
+  BookOpen, Brain, Bug, Cpu, FlaskIcon, FolderSimple, Gear, GitBranch, GithubLogo, House, MagicWand, Moon, Package,
+  Plugs, RocketLaunch, SignOut, Storefront, Sun, TreeStructure, UsersThree, Wrench, ChartBar, FlowArrow, type Icon,
+} from "@phosphor-icons/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, Route, Routes } from "react-router-dom";
 import { api } from "./api";
+import { Brand } from "./components/brand";
 import { Button, Card, Dialogs, ErrorText, Field, Page, cn } from "./components/ui";
 import { useStore } from "./store";
 import * as Agent from "./views/Agent";
@@ -23,30 +28,30 @@ const needsProject = (render: (id: string) => ReactNode) => {
   return <Guard />;
 };
 
-const NAV: { group: string; items: [string, string, ReactNode][] }[] = [
-  { group: "", items: [["/", "Studio Overview", <Org.Overview />], ["/projects", "Agent Projects", <Page title="Agent projects"><Projects /></Page>]] },
+const NAV: { group: string; items: [string, string, ReactNode, Icon][] }[] = [
+  { group: "", items: [["/", "Studio Overview", <Org.Overview />, House], ["/projects", "Agent Projects", <Page title="Agent projects"><Projects /></Page>, FolderSimple]] },
   { group: "Build", items: [
-    ["/builder", "Agent Builder", needsProject((id) => <Agent.Builder projectId={id} />)],
-    ["/designer", "Visual Agent Designer", needsProject((id) => <Workspace projectId={id} />)],
-    ["/multi-agent", "Multi-Agent Studio", needsProject((id) => <Team projectId={id} />)],
-    ["/skills", "Agent Skills", needsProject((id) => <Agent.Skills projectId={id} />)],
-    ["/tools", "Tool Registry", needsProject((id) => <Agent.Tools projectId={id} />)],
-    ["/mcp", "MCP Integrations", needsProject((id) => <Agent.Mcp projectId={id} />)],
-    ["/models", "Model Providers", needsProject((id) => <Agent.Models projectId={id} />)],
-    ["/memory", "Memory & Knowledge", needsProject((id) => <Data.Memory projectId={id} />)],
+    ["/builder", "Agent Builder", needsProject((id) => <Agent.Builder projectId={id} />), MagicWand],
+    ["/designer", "Visual Agent Designer", needsProject((id) => <Workspace projectId={id} />), FlowArrow],
+    ["/multi-agent", "Multi-Agent Studio", needsProject((id) => <Team projectId={id} />), TreeStructure],
+    ["/skills", "Agent Skills", needsProject((id) => <Agent.Skills projectId={id} />), BookOpen],
+    ["/tools", "Tool Registry", needsProject((id) => <Agent.Tools projectId={id} />), Wrench],
+    ["/mcp", "MCP Integrations", needsProject((id) => <Agent.Mcp projectId={id} />), Plugs],
+    ["/models", "Model Providers", needsProject((id) => <Agent.Models projectId={id} />), Cpu],
+    ["/memory", "Memory & Knowledge", needsProject((id) => <Data.Memory projectId={id} />), Brain],
   ] },
   { group: "Test", items: [
-    ["/testing", "Agent Testing Lab", needsProject((id) => <Page title="Testing lab" hint="Talk to the saved agent, or run its evaluation suite."><Playground projectId={id} dirty={false} /></Page>)],
-    ["/debugger", "Agent Debugger", needsProject((id) => <Debugger projectId={id} />)],
-    ["/evaluations", "Evaluations", needsProject((id) => <Evaluations projectId={id} />)],
+    ["/testing", "Agent Testing Lab", needsProject((id) => <Page title="Testing lab" hint="Talk to the saved agent, or run its evaluation suite."><Playground projectId={id} dirty={false} /></Page>), FlaskIcon],
+    ["/debugger", "Agent Debugger", needsProject((id) => <Debugger projectId={id} />), Bug],
+    ["/evaluations", "Evaluations", needsProject((id) => <Evaluations projectId={id} />), ChartBar],
   ] },
   { group: "Ship", items: [
-    ["/releases", "Build & Releases", needsProject((id) => <Ship.Releases projectId={id} />)],
-    ["/deployment", "Deployment", needsProject((id) => <Ship.Releases projectId={id} deployment />)],
-    ["/versions", "Version Control", needsProject((id) => <Ship.Versions projectId={id} />)],
-    ["/marketplace", "Agent Marketplace", <Marketplace />],
+    ["/releases", "Build & Releases", needsProject((id) => <Ship.Releases projectId={id} />), Package],
+    ["/deployment", "Deployment", needsProject((id) => <Ship.Releases projectId={id} deployment />), RocketLaunch],
+    ["/versions", "Version Control", needsProject((id) => <Ship.Versions projectId={id} />), GitBranch],
+    ["/marketplace", "Agent Marketplace", <Marketplace />, Storefront],
   ] },
-  { group: "Organisation", items: [["/access", "Teams & Access", <Org.Access />], ["/settings", "Settings", <Org.Settings />]] },
+  { group: "Organisation", items: [["/access", "Teams & Access", <Org.Access />, UsersThree], ["/settings", "Settings", <Org.Settings />, Gear]] },
 ];
 
 const REPOSITORY = "https://github.com/Code-Shandis/unio-agent-factory";
@@ -59,28 +64,52 @@ cp .env.example .env      # replace the three change-me values
 docker compose -f infrastructure/docker/docker-compose.yml \\
   --env-file .env up --build -d`;
 
+const STAGES: [Icon, string, string][] = [
+  [FlowArrow, "Design", "On a canvas or in code. Both edit the same agent.json."],
+  [Bug, "Test and debug", "Breakpoints, live traces, evaluation suites and human approval."],
+  [RocketLaunch, "Ship", "Release what passes its tests, then export to VS Code or UNIO MCP."],
+];
+
+const ThemeButton = () => {
+  const { theme, toggleTheme } = useStore();
+  const label = theme === "dark" ? "Light theme" : "Dark theme";
+  return <Button variant="ghost" size="icon" aria-label={label} title={label} onClick={toggleTheme}>{theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}</Button>;
+};
+
 /** The public front page: what this is, that it is open source, how to run your own, and the way in. */
 function Landing() {
-  const { theme, toggleTheme } = useStore();
   return (
     <div className="h-full overflow-auto">
-      <header className="flex items-center gap-4 border-b border-line bg-panel px-6 py-2.5">
-        <span className="font-semibold">UNIO <span className="muted font-normal">Agent Factory</span></span>
-        <nav aria-label="Project" className="ml-auto flex items-center gap-4">
-          <Link to={REPOSITORY}>Source on GitHub</Link>
-          <Button variant="ghost" onClick={toggleTheme}>{theme === "dark" ? "Light theme" : "Dark theme"}</Button>
+      <header className="mx-auto flex max-w-6xl items-center gap-4 px-6 py-4">
+        <Brand />
+        <nav aria-label="Project" className="ml-auto flex items-center gap-3">
+          <a className="flex items-center gap-1.5 font-medium text-muted hover:text-ink" href={REPOSITORY} target="_blank" rel="noreferrer"><GithubLogo size={18} />Source on GitHub</a>
+          <ThemeButton />
         </nav>
       </header>
-      <main className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-10 px-6 py-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="space-y-8">
+      <main className="mx-auto max-w-6xl px-6 pb-16">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-12 py-8 lg:grid-cols-[minmax(0,1fr)_23rem]">
           <div>
-            <h1 className="text-3xl font-semibold leading-tight">Build AI agents as projects you can test, review and ship.</h1>
-            <p className="muted mt-3 text-base">Design visually or in code, run and debug in an isolated runtime, release only what passes its tests, and export to VS Code or UNIO MCP.</p>
+            <h1 className="text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">Build AI agents as projects you can <span className="text-accent">test, review and ship.</span></h1>
+            <p className="muted mt-4 max-w-2xl text-lg">Design visually or in code, run and debug in an isolated runtime, release only what passes its tests, and export to VS Code or UNIO MCP.</p>
+            <ol className="mt-8 grid gap-x-6 gap-y-4 sm:grid-cols-3">
+              {STAGES.map(([Glyph, name, about]) => (
+                <li key={name} className="border-t border-line pt-4">
+                  <h2 className="flex items-center gap-2 text-base font-semibold"><Glyph size={20} weight="duotone" className="text-accent" />{name}</h2>
+                  <p className="muted mt-1">{about}</p>
+                </li>
+              ))}
+            </ol>
           </div>
+          <SignIn />
+        </div>
+        <img src="/studio.png" width={1440} height={820} alt="The visual designer showing an agent with its model, tools, knowledge and a team of specialists"
+          className="h-auto w-full rounded-2xl border border-line shadow-card" />
+        <div className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-2">
           <section aria-labelledby="open-source">
-            <h2 id="open-source" className="mb-1 text-base font-semibold">Open source</h2>
+            <h2 id="open-source" className="mb-2 text-xl font-bold">Open source</h2>
             <p>Licensed under <Link to={`${REPOSITORY}/blob/main/LICENSE`}>Apache-2.0</Link>: use it, change it and run it yourself.</p>
-            <ul className="mt-2 space-y-1">
+            <ul className="mt-3 space-y-2">
               <li><Link to={`${REPOSITORY}/blob/main/CONTRIBUTING.md`}>Contribute</Link> <span className="muted">code, docs or tests</span></li>
               <li><Link to={`${REPOSITORY}/issues`}>Report a bug or ask for a feature</Link></li>
               <li><Link to={`${REPOSITORY}/blob/main/SECURITY.md`}>Report a security problem</Link> <span className="muted">privately</span></li>
@@ -88,13 +117,12 @@ function Landing() {
             </ul>
           </section>
           <section aria-labelledby="setup">
-            <h2 id="setup" className="mb-1 text-base font-semibold">Run your own</h2>
-            <p className="muted mb-2">You need Docker with Compose. Then open http://localhost:5180.</p>
-            <pre className="overflow-auto rounded-lg border border-line bg-panel p-3">{SETUP}</pre>
-            <p className="muted mt-2">Model keys are optional and stay on your server. <Link to={`${REPOSITORY}#setup`}>Full setup guide</Link></p>
+            <h2 id="setup" className="mb-2 text-xl font-bold">Run your own</h2>
+            <p className="muted mb-3">You need Docker with Compose. Then open http://localhost:5180.</p>
+            <pre className="overflow-auto rounded-xl border border-line bg-panel p-4 leading-6">{SETUP}</pre>
+            <p className="muted mt-3">Model keys are optional and stay on your server. <Link to={`${REPOSITORY}#setup`}>Full setup guide</Link></p>
           </section>
         </div>
-        <SignIn />
       </main>
     </div>
   );
@@ -127,7 +155,7 @@ function SignIn() {
   );
   return (
     <form className="order-first lg:order-none" onSubmit={(e) => { e.preventDefault(); submit.mutate(); }}>
-      <Card title={register ? "Create an organisation" : "Sign in"}>
+      <Card title={register ? "Create an organisation" : "Sign in"} className="p-6">
         {register && input("organisation", "Organisation")}
         {input("email", "Email", "email")}
         {input("password", register ? "Password (12+ characters)" : "Password", "password")}
@@ -135,21 +163,21 @@ function SignIn() {
         {providers.data?.oidc && <Button className="mt-2 w-full" onClick={() => window.location.assign("/api/v1/auth/oidc/start")}>Continue with single sign-on</Button>}
         <ErrorText error={submit.error ?? (ssoError ? new Error(ssoError) : null)} />
       </Card>
-      <Button variant="ghost" className="mt-3" onClick={() => setRegister(!register)}>{register ? "I have an account" : "Create an organisation"}</Button>
+      <Button variant="ghost" className="mt-3 w-full" onClick={() => setRegister(!register)}>{register ? "I have an account" : "Create an organisation"}</Button>
     </form>
   );
 }
 
 function Shell() {
-  const { projectId, openProject, signOut, theme, toggleTheme } = useStore();
+  const { projectId, openProject, signOut } = useStore();
   const branch = useStore((s) => (projectId ? s.branches[projectId] : undefined) ?? "main");
   const setBranch = useStore((s) => s.setBranch);
   const projects = useProjects();
   const branches = useQuery({ queryKey: ["branches", projectId], queryFn: () => api<{ name: string }[]>(`/projects/${projectId}/branches`), enabled: !!projectId });
   return (
-    <div className="grid h-full" style={{ gridTemplateColumns: "208px minmax(0,1fr)", gridTemplateRows: "46px minmax(0,1fr)" }}>
-      <header className="col-span-2 flex items-center gap-2 border-b border-line bg-panel px-3">
-        <span className="w-[196px] font-semibold">UNIO <span className="muted font-normal">Agent Factory</span></span>
+    <div className="grid h-full grid-cols-[64px_minmax(0,1fr)] grid-rows-[56px_minmax(0,1fr)] lg:grid-cols-[232px_minmax(0,1fr)]">
+      <header className="col-span-2 flex items-center gap-2 border-b border-line bg-panel px-3.5">
+        <span className="overflow-hidden lg:w-[218px]"><Brand compact /></span>
         <select aria-label="Project" className="field !w-60" value={projectId ?? ""} onChange={(e) => openProject(e.target.value || null)}>
           <option value="">No project</option>
           {projects.data?.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -160,17 +188,18 @@ function Shell() {
             {branches.data.map((b) => <option key={b.name}>{b.name}</option>)}
           </select>
         )}
-        <Button variant="ghost" className="ml-auto" onClick={toggleTheme}>{theme === "dark" ? "Light theme" : "Dark theme"}</Button>
-        <Button variant="ghost" onClick={signOut}>Sign out</Button>
+        <span className="ml-auto" />
+        <ThemeButton />
+        <Button variant="ghost" onClick={signOut}><SignOut size={18} />Sign out</Button>
       </header>
-      <nav aria-label="Studio" className="overflow-auto border-r border-line bg-panel px-2 pb-4">
+      <nav aria-label="Studio" className="overflow-auto border-r border-line bg-panel px-2.5 pb-5">
         {NAV.map(({ group, items }) => (
-          <div key={group} className="mt-3">
-            {group && <p className="muted px-2 pb-1 text-xs">{group}</p>}
-            {items.map(([path, label]) => (
-              <NavLink key={path} to={path} end
-                className={({ isActive }) => cn("block rounded-md px-2 py-[5px]", isActive ? "bg-accent-soft text-accent font-medium" : "hover:bg-raised")}>
-                {label}
+          <div key={group} className="mt-3 space-y-0.5">
+            {group && <p className="muted px-2.5 pt-2 pb-1 text-xs font-semibold max-lg:sr-only">{group}</p>}
+            {items.map(([path, label, , Glyph]) => (
+              <NavLink key={path} to={path} end title={label}
+                className={({ isActive }) => cn("flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 font-medium", isActive ? "bg-accent-soft text-accent" : "text-muted hover:bg-raised hover:text-ink")}>
+                {({ isActive }) => <><Glyph size={18} weight={isActive ? "fill" : "regular"} className="flex-none" /><span className="max-lg:sr-only">{label}</span></>}
               </NavLink>
             ))}
           </div>

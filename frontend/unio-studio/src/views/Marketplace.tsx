@@ -1,3 +1,4 @@
+import { Storefront } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api";
@@ -36,7 +37,8 @@ export function Marketplace() {
     <Page title="Marketplace" hint="Templates shared inside your organisation, and public ones from others. Review a template's tools before you run it."
       actions={current && <Button variant="primary" onClick={publish}>Share current project</Button>}>
       <ErrorText error={act.error ?? templates.error} />
-      {templates.data?.length === 0 && <Card><Empty>No templates yet. Open a project and share it.</Empty></Card>}
+      {templates.data?.length === 0 && <Empty icon={<Storefront size={22} weight="duotone" />}>No templates yet. Open a project and share it.</Empty>}
+      <div className="grid gap-4 md:grid-cols-2">
       {templates.data?.map((t) => (
         <Card key={t.id} title={t.name} actions={<>
           {t.own && <Button size="sm" variant="danger" onClick={() => act.mutate({ path: `/templates/${t.id}`, method: "DELETE" })}>Remove</Button>}
@@ -45,6 +47,7 @@ export function Marketplace() {
           <p className="muted">{t.category} · {t.visibility} · by {t.author} · used {t.uses} times</p>
         </Card>
       ))}
+      </div>
     </Page>
   );
 }

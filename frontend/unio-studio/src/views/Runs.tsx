@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { ChartBar, ChatCircleDots, CursorClick, Flask, Play } from "@phosphor-icons/react";
 import { api } from "../api";
 import { Button, Card, Empty, ErrorText, Page, Status, cn } from "../components/ui";
 import { useStore } from "../store";
@@ -91,7 +92,7 @@ export function RunDetail({ id, onOpen }: { id: string; onOpen?: (id: string) =>
           <Button variant="primary" disabled={r.approvals.some((a: any) => decisions[a.id] === undefined)} onClick={() => act.mutate({ verb: "approve", body: { approvals: decisions } })}>Submit decisions</Button>
         </Card>
       )}
-      {r.result.output && <pre className="rounded-md border border-line bg-bg p-3 whitespace-pre-wrap">{r.result.output}</pre>}
+      {r.result.output && <pre className="rounded-xl border border-line bg-bg p-4 whitespace-pre-wrap">{r.result.output}</pre>}
       {r.result.results?.map((c: any) => (
         <details key={c.name} className="rounded-md border border-line px-3 py-1.5">
           <summary><Status value={c.passed ? "succeeded" : "failed"} /> {c.name} <span className="muted">{c.durationMs} ms</span></summary>
@@ -120,16 +121,17 @@ export function Playground({ projectId, dirty }: { projectId: string; dirty: boo
   const start = useStartRun(projectId, setCurrent);
   const points = breakpoints.split(",").map((b) => b.trim()).filter(Boolean);
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       {dirty && <p className="text-warn">Runs use saved files. Save your changes first.</p>}
       <textarea className="field" rows={3} placeholder="Message for the agent" value={input} onChange={(e) => setInput(e.target.value)} />
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="primary" disabled={!input.trim() || start.isPending} onClick={() => start.mutate({ kind: "playground", input, breakpoints: points })}>Run</Button>
-        <Button disabled={start.isPending} onClick={() => start.mutate({ kind: "test" })}>Run evaluation suite</Button>
+        <Button variant="primary" disabled={!input.trim() || start.isPending} onClick={() => start.mutate({ kind: "playground", input, breakpoints: points })}><Play size={15} weight="fill" />Run</Button>
+        <Button disabled={start.isPending} onClick={() => start.mutate({ kind: "test" })}><Flask size={16} />Run evaluation suite</Button>
         <input aria-label="Breakpoints" className="field !w-72 ml-auto" placeholder="Breakpoints: model, a tool name, or *" value={breakpoints} onChange={(e) => setBreakpoints(e.target.value)} />
       </div>
       <ErrorText error={start.error} />
-      {current && <RunDetail key={current} id={current} onOpen={setCurrent} />}
+      {current ? <RunDetail key={current} id={current} onOpen={setCurrent} />
+        : <Empty icon={<ChatCircleDots size={22} weight="duotone" />}>Send the agent a message to see its reply, what it cost and every step it took.</Empty>}
     </div>
   );
 }
@@ -149,7 +151,7 @@ export function Debugger({ projectId }: { projectId: string }) {
             </button>
           ))}
         </Card>
-        <div>{id ? <RunDetail key={id} id={id} onOpen={setId} /> : <Empty>Select an execution.</Empty>}</div>
+        <div>{id ? <RunDetail key={id} id={id} onOpen={setId} /> : <Empty icon={<CursorClick size={22} weight="duotone" />}>Select an execution to see its steps.</Empty>}</div>
       </div>
     </Page>
   );
@@ -167,7 +169,7 @@ export function Evaluations({ projectId }: { projectId: string }) {
   return (
     <Page title="Evaluations" hint="Did a change break a case? Newest run first, one column per content digest.">
       <Card title="Regression comparison">
-        {!tests.length && <Empty>No finished evaluation runs. Run the suite from the testing lab.</Empty>}
+        {!tests.length && <Empty icon={<ChartBar size={22} weight="duotone" />}>No finished evaluation runs. Run the suite from the testing lab.</Empty>}
         {!!names.length && <table className="table">
           <thead><tr><th>Case</th>{details.data?.map((d) => <th key={d.id} className="font-mono">{d.digest.slice(0, 7)}</th>)}</tr></thead>
           <tbody>{names.map((n) => (

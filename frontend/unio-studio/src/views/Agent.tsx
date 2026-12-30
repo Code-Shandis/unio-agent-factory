@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { MagicWand } from "@phosphor-icons/react";
 import { api } from "../api";
 import { Button, Card, Empty, ErrorText, Field, Page, Status } from "../components/ui";
 import { useProject } from "../project";
@@ -8,6 +9,8 @@ import { RunDetail, useRuns } from "./Runs";
 import { Diagnostics, SaveBar } from "./shared";
 
 type P = { projectId: string };
+
+const IDEAS = ["Add persistent memory", "Require approval before writes", "Create a reviewer sub-agent"];
 
 export function Builder({ projectId }: P) {
   const client = useQueryClient();
@@ -31,7 +34,11 @@ export function Builder({ projectId }: P) {
       <Card>
         <textarea className="field" rows={5} value={instruction} onChange={(e) => setInstruction(e.target.value)}
           placeholder="Describe the agent, or a change: add persistent memory, require approval before writes, create a reviewer sub-agent…" />
-        <Button variant="primary" className="mt-2" disabled={!instruction.trim() || ask.isPending} onClick={() => ask.mutate()}>Propose changes</Button>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <Button variant="primary" disabled={!instruction.trim() || ask.isPending} onClick={() => ask.mutate()}><MagicWand size={16} />Propose changes</Button>
+          <span className="muted ml-2">Try:</span>
+          {IDEAS.map((idea) => <Button key={idea} size="sm" className="rounded-full font-medium" onClick={() => setInstruction(idea)}>{idea}</Button>)}
+        </div>
         <ErrorText error={ask.error ?? decide.error ?? proposals.error} />
         {building && building.status !== "succeeded" && <p className="mt-2">Builder run: <Status value={building.status} /></p>}
         {building?.status === "failed" && <RunDetail id={building.id} />}

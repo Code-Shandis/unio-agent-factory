@@ -1,10 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { FilePlus, FolderSimplePlus, Stack, Trash } from "@phosphor-icons/react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { api } from "../api";
-import { Button, Card, Empty, ErrorText, Field, Status, ask } from "../components/ui";
+import { Button, Card, Empty, ErrorText, Field, Status, ask, cn } from "../components/ui";
 import { useStore } from "../store";
 
 // The Content-Security-Policy forbids eval; stop Zod probing for it.
@@ -19,12 +20,32 @@ const schema = z.object({
   templateId: z.string(),
 });
 
+/** One project as a card. The whole card opens it; other actions sit above that hit area. */
+export function ProjectCard({ project: p, onOpen, onRemove }: { project: Summary; onOpen: () => void; onRemove?: () => void }) {
+  return (
+    <li className="relative flex flex-col gap-3 rounded-xl border border-line bg-raised/50 p-4 transition-colors hover:border-accent">
+      <div className="flex items-start gap-3">
+        <span aria-hidden="true" className="grid size-10 flex-none place-items-center rounded-lg bg-accent-soft text-base font-bold uppercase text-accent">{p.name.slice(0, 2)}</span>
+        <div className="min-w-0 flex-1">
+          <button className="block w-full cursor-pointer truncate text-left text-[15px] font-semibold after:absolute after:inset-0 after:rounded-xl" onClick={onOpen}>{p.name}</button>
+          <p className="muted truncate text-[12.5px]">{p.owner}</p>
+        </div>
+        {onRemove && <Button size="sm" variant="ghost" className="relative z-10" aria-label={`Delete ${p.name}`} title="Delete" onClick={onRemove}><Trash size={16} /></Button>}
+      </div>
+      <div className="flex items-center justify-between gap-2">
+        <Status value={p.stage} />
+        <time className="muted text-[12.5px]" dateTime={p.updatedAt}>{new Date(p.updatedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</time>
+      </div>
+    </li>
+  );
+}
+
 export function Projects() {
   const projects = useProjects();
   const client = useQueryClient();
   const navigate = useNavigate();
   const openProject = useStore((s) => s.openProject);
-  const templates = useQuery({ queryKey: ["templates"], queryFn: () => api<{ id: string; name: string }[]>("/templates") });
+  const templates = useQuery({ queryKey: ["templates"], queryFn: () => api<{ id: string; name: string; description: string }[]>("/templates") });
   const form = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { name: "", description: "", templateId: "" } });
   const open = (id: string) => { openProject(id); navigate("/designer"); };
   const create = useMutation({
@@ -35,6 +56,7 @@ export function Projects() {
     mutationFn: (id: string) => api(`/projects/${id}`, "DELETE"),
     onSuccess: () => { openProject(null); client.invalidateQueries({ queryKey: ["projects"] }); },
   });
+  const chosen = form.watch("templateId");
   const confirmRemove = async (p: Summary) => {
     if (await ask({ title: `Delete ${p.name}?`, detail: "The project and its history are deleted. This cannot be undone.", confirm: "Delete", danger: true })) remove.mutate(p.id);
   };
@@ -42,32 +64,39 @@ export function Projects() {
   return (
     <div className="space-y-4">
       <Card title="New agent project">
-        <form onSubmit={form.handleSubmit((v) => create.mutate(v))} className="grid grid-cols-2 gap-x-4">
-          <Field label="Name"><input className="field" {...form.register("name")} />{form.formState.errors.name && <span className="text-bad">{form.formState.errors.name.message}</span>}</Field>
-          <Field label="Start from"><select className="field" {...form.register("templateId")}>
-            <option value="">Blank agent</option>
-            {templates.data?.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-          </select></Field>
-          <Field label="What should it do?" className="col-span-2"><input className="field" {...form.register("description")} /></Field>
-          <div><Button type="submit" variant="primary" disabled={create.isPending}>Create</Button></div>
+        <form onSubmit={form.handleSubmit((v) => create.mutate(v))}>
+          <fieldset className="mb-4">
+            <legend className="mb-2 font-medium">Start from</legend>
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-2.5">
+              {[{ id: "", name: "Blank agent", description: "An empty project you shape yourself." }, ...(templates.data ?? [])].map((t) => {
+                const Glyph = t.id ? Stack : FilePlus;
+                return (
+                  <label key={t.id} className={cn("flex cursor-pointer gap-2.5 rounded-xl border p-3 has-focus-visible:outline-2 has-focus-visible:outline-accent", chosen === t.id ? "border-accent bg-accent-soft" : "border-line hover:border-line-strong")}>
+                    <input type="radio" className="sr-only" value={t.id} aria-label={t.name} {...form.register("templateId")} />
+                    <Glyph size={22} weight="duotone" className={cn("mt-0.5 flex-none", chosen === t.id ? "text-accent" : "text-muted")} />
+                    <span className="min-w-0">
+                      <span className="block font-semibold">{t.name}</span>
+                      <span className="muted line-clamp-2 text-[12.5px]">{t.description}</span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+          <div className="grid gap-x-4 sm:grid-cols-[16rem_minmax(0,1fr)]">
+            <Field label="Name"><input className="field" placeholder="support-triage" {...form.register("name")} />{form.formState.errors.name && <span className="text-bad">{form.formState.errors.name.message}</span>}</Field>
+            <Field label="What should it do?"><input className="field" placeholder="Sort incoming tickets and draft a first reply" {...form.register("description")} /></Field>
+          </div>
+          <Button type="submit" variant="primary" disabled={create.isPending}><FolderSimplePlus size={17} />Create</Button>
           <ErrorText error={create.error} />
         </form>
       </Card>
       <Card title="Your projects">
         <ErrorText error={projects.error ?? remove.error} />
-        {projects.data?.length === 0 && <Empty>No projects yet. Create one above.</Empty>}
-        {!!projects.data?.length && <table className="table">
-          <thead><tr><th>Name</th><th>Stage</th><th>Owner</th><th>Updated</th><th /></tr></thead>
-          <tbody>
-            {projects.data.map((p) => (
-              <tr key={p.id}>
-                <td><button className="cursor-pointer font-medium text-accent hover:underline" onClick={() => open(p.id)}>{p.name}</button></td>
-                <td><Status value={p.stage} /></td><td>{p.owner}</td><td>{new Date(p.updatedAt).toLocaleString()}</td>
-                <td className="text-right"><Button size="sm" variant="danger" onClick={() => confirmRemove(p)}>Delete</Button></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>}
+        {projects.data?.length === 0 && <Empty icon={<FolderSimplePlus size={22} weight="duotone" />}>No projects yet. Create one above.</Empty>}
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-3">
+          {projects.data?.map((p) => <ProjectCard key={p.id} project={p} onOpen={() => open(p.id)} onRemove={() => confirmRemove(p)} />)}
+        </ul>
       </Card>
     </div>
   );

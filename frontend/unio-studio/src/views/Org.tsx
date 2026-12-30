@@ -1,11 +1,18 @@
+import { FlowArrow, FolderSimplePlus, MagicWand, Plus, Storefront, type Icon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api";
 import { Button, Card, Empty, ErrorText, Page, Status, ask } from "../components/ui";
 import { useStore } from "../store";
-import { useProjects } from "./Projects";
+import { ProjectCard, useProjects } from "./Projects";
 import { useAction } from "./shared";
+
+const STARTS: [Icon, string, string, string][] = [
+  [FlowArrow, "Design an agent", "Create a project and lay it out on the canvas.", "/projects"],
+  [MagicWand, "Describe a change", "Say what you want and review the diff before it applies.", "/builder"],
+  [Storefront, "Use a template", "Start from an agent someone has already shared.", "/marketplace"],
+];
 
 export function Overview() {
   const projects = useProjects();
@@ -14,23 +21,27 @@ export function Overview() {
   const navigate = useNavigate();
   const recent = [...(projects.data ?? [])].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 6);
   return (
-    <Page title="Studio overview" actions={<Button variant="primary" onClick={() => navigate("/projects")}>New project</Button>}>
+    <Page title="Studio overview" hint="Pick up where you left off, or start something new."
+      actions={<Button variant="primary" onClick={() => navigate("/projects")}><Plus size={16} />New project</Button>}>
+      <ul className="grid gap-3 md:grid-cols-3">
+        {STARTS.map(([Glyph, title, about, to]) => (
+          <li key={title}>
+            <button onClick={() => navigate(to)} className="flex h-full w-full cursor-pointer flex-col items-start gap-2 rounded-2xl border border-line bg-panel p-4 text-left shadow-card transition-colors hover:border-accent">
+              <span className="grid size-10 place-items-center rounded-lg bg-accent-soft text-accent"><Glyph size={22} weight="duotone" /></span>
+              <span className="text-[15px] font-semibold">{title}</span>
+              <span className="muted">{about}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
       <Card title="Continue working">
-        {projects.data?.length === 0 && <Empty>No agent projects yet. Create your first one.</Empty>}
-        {!!recent.length && <table className="table">
-          <thead><tr><th>Project</th><th>Stage</th><th>Your role</th><th>Updated</th></tr></thead>
-          <tbody>{recent.map((p) => (
-            <tr key={p.id}>
-              <td><button className="cursor-pointer font-medium text-accent hover:underline" onClick={() => { openProject(p.id); navigate("/designer"); }}>{p.name}</button></td>
-              <td><Status value={p.stage} /></td><td>{p.role}</td><td>{new Date(p.updatedAt).toLocaleString()}</td>
-            </tr>
-          ))}</tbody>
-        </table>}
+        {projects.data?.length === 0 && <Empty icon={<FolderSimplePlus size={22} weight="duotone" />}
+          action={<Button onClick={() => navigate("/projects")}>Create a project</Button>}>No agent projects yet. Create your first one.</Empty>}
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-3">
+          {recent.map((p) => <ProjectCard key={p.id} project={p} onOpen={() => { openProject(p.id); navigate("/designer"); }} />)}
+        </ul>
       </Card>
-      <Card title="UNIO MCP">
-        <p><Status value={unio.data?.status ?? "checking"} />{unio.data?.agentRegistry && ` · agent registry ${unio.data.agentRegistry}`}</p>
-        {unio.data?.detail && <p className="muted">{unio.data.detail}</p>}
-      </Card>
+      <p className="muted flex flex-wrap items-center gap-2">UNIO MCP <Status value={unio.data?.status ?? "checking"} />{unio.data?.agentRegistry && <span>agent registry {unio.data.agentRegistry}</span>}{unio.data?.detail && <span>{unio.data.detail}</span>}</p>
       <ErrorText error={projects.error ?? unio.error} />
     </Page>
   );

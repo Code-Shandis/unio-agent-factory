@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ArrowCounterClockwise, Code as CodeIcon, FileText, FlowArrow, FloppyDisk, Play, Plus } from "@phosphor-icons/react";
 import { Designer, NodeConfig } from "./Designer";
 import { Code } from "./Editor";
 import { Console } from "./Console";
@@ -28,27 +29,27 @@ export function Workspace({ projectId }: { projectId: string }) {
   }, {});
 
   return (
-    <Tabs value={tab} onValueChange={setTab} className="grid h-full min-w-[900px]" style={{ gridTemplateColumns: "216px minmax(0,1fr) 288px", gridTemplateRows: "auto minmax(0,1fr) 208px" }}>
+    <Tabs value={tab} onValueChange={setTab} className="grid h-full min-w-[900px]" style={{ gridTemplateColumns: "224px minmax(0,1fr) 296px", gridTemplateRows: "auto minmax(0,1fr) 208px" }}>
       <div className="col-span-3 flex items-center gap-3 border-b border-line bg-panel px-3 py-1">
-        <TabsList label="Workspace view" className="border-0"><Tab value="designer">designer</Tab><Tab value="editor">editor</Tab><Tab value="playground">playground</Tab></TabsList>
+        <TabsList label="Workspace view" className="border-0"><Tab value="designer"><FlowArrow size={16} />Designer</Tab><Tab value="editor"><CodeIcon size={16} />Editor</Tab><Tab value="playground"><Play size={16} />Playground</Tab></TabsList>
         <span className="ml-auto muted">
-          <span className="text-ink font-medium">{spec?.identity.name}</span> v{spec?.identity.version}
+          <span className="text-ink font-semibold">{spec?.identity.name}</span> v{spec?.identity.version}
           {project.branch !== "main" && <> · branch {project.branch}</>}{validation?.stage && <> · {validation.stage}</>}
         </span>
-        <Button disabled={!project.dirty.length} onClick={project.discard}>Discard</Button>
-        <Button variant="primary" disabled={!project.dirty.length || project.save.isPending} onClick={() => project.save.mutate()}>Save {project.dirty.length || ""}</Button>
+        <Button disabled={!project.dirty.length} onClick={project.discard}><ArrowCounterClockwise size={15} />Discard</Button>
+        <Button variant="primary" disabled={!project.dirty.length || project.save.isPending} onClick={() => project.save.mutate()}><FloppyDisk size={16} />Save {project.dirty.length || ""}</Button>
       </div>
 
       <aside className="overflow-auto border-r border-line bg-panel p-2">
-        <div className="mb-1 flex items-center justify-between"><h2 className="font-semibold">Explorer</h2><Button size="sm" aria-label="New file" onClick={newFile}>+</Button></div>
+        <div className="mb-1 flex items-center justify-between"><h2 className="pl-1 font-semibold">Explorer</h2><Button size="sm" variant="ghost" aria-label="New file" title="New file" onClick={newFile}><Plus size={15} /></Button></div>
         {Object.entries(folders).map(([folder, list]) => (
           <div key={folder} className="mb-1">
             {folder && <p className="muted truncate px-1 text-xs">{folder}/</p>}
             {list.map((f) => (
               <button key={f} aria-label={`${f}${project.dirty.includes(f) ? " ●" : ""}`} title={f}
-                className={cn("block w-full cursor-pointer truncate rounded px-1.5 py-0.5 text-left", folder && "pl-4", f === path && tab === "editor" ? "bg-accent-soft text-accent" : "hover:bg-raised")}
+                className={cn("flex w-full cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-left", folder && "pl-4", f === path && tab === "editor" ? "bg-accent-soft text-accent" : "hover:bg-raised")}
                 onClick={() => { setPath(f); setTab("editor"); }}>
-                {f.slice(folder ? folder.length + 1 : 0)}{project.dirty.includes(f) && <span className="text-warn"> ●</span>}
+                <FileText size={15} className="muted flex-none" /><span className="truncate">{f.slice(folder ? folder.length + 1 : 0)}</span>{project.dirty.includes(f) && <span className="text-warn"> ●</span>}
               </button>
             ))}
           </div>
@@ -65,9 +66,9 @@ export function Workspace({ projectId }: { projectId: string }) {
       </main>
 
       <aside className="overflow-auto border-l border-line bg-panel p-3">
-        <h2 className="mb-2 font-semibold">Properties</h2>
+        <h2 className="mb-3 font-semibold">Properties</h2>
         {node ? <NodeConfig project={project} id={node} /> : spec && (
-          <dl className="[&_dt]:muted [&_dt]:text-xs [&_dd]:mb-2.5">
+          <dl className="[&_dt]:muted [&_dt]:text-xs [&_dt]:font-medium [&_dd]:mb-3 [&_dd]:border-b [&_dd]:border-line [&_dd]:pb-3 [&_dd:last-child]:border-0">
             <dt>Purpose</dt><dd>{spec.identity.purpose || "Not stated"}</dd>
             <dt>Model</dt><dd>{spec.intelligence.provider} / {spec.intelligence.model}</dd>
             <dt>Tools</dt><dd>{spec.tools.map((t) => t.name).join(", ") || "none"}</dd>
