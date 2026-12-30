@@ -5,10 +5,11 @@ them in an isolated runtime, gate releases on tests, and export them for VS Code
 
 [Apache-2.0](LICENSE) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Code of Conduct](CODE_OF_CONDUCT.md)
 
-![The visual designer with a team of specialists](docs/images/designer.png)
+![The visual designer: an agent with its model, tools, knowledge and a team of specialists](docs/images/designer.png)
 
 **Status: a working version, not production-proven.** [docs/CHECKLIST.md](docs/CHECKLIST.md) says what is verified and
-what is not. Real model calls have not yet been verified.
+what is not. Real model calls have been verified only through the local Claude Code bridge; the direct provider API
+adapters have not yet made a live call.
 
 ## What it does
 - **Design:** a canvas, a multi-agent view and a code editor that all edit the same `agent.json`.
@@ -16,6 +17,16 @@ what is not. Real model calls have not yet been verified.
 - **Test and debug:** playground, evaluation suites and datasets, breakpoints, live traces, human approval.
 - **Ship:** checksummed releases, reviews, branches, Git sync, VS Code export and publishing to
   [UNIO MCP](integrations/unio-mcp/CONTRACT.md).
+
+## A look at the studio
+
+| Overview | New project |
+|---|---|
+| ![Overview with start actions and recent projects](docs/images/overview.png) | ![Project creation with template cards and project cards](docs/images/projects.png) |
+| **Playground** | **Light theme** |
+| ![A run with its reply, token use and execution trace](docs/images/playground.png) | ![The designer in the light theme](docs/images/designer-light.png) |
+
+The design decisions behind it are in [DESIGN.md](frontend/unio-studio/DESIGN.md).
 
 ## Setup
 You need [Docker](https://docs.docker.com/get-docker/) with Compose. Commands are for a POSIX shell (Git Bash on Windows).

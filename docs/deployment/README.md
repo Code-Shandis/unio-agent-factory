@@ -13,6 +13,10 @@ Studio: http://localhost:5180 (bound to this machine only).
 |---|---|
 | Keycloak (single sign-on) and OpenBao (secrets), development only | `-f infrastructure/docker/compose.dev-services.yml` |
 | Prometheus, Grafana (http://127.0.0.1:3300), Loki, Tempo, OpenTelemetry collector | `-f infrastructure/monitoring/compose.monitoring.yml` |
+| Your signed-in Claude Code CLI instead of an API key, personal use only | `-f infrastructure/docker/compose.claude.yml` |
+
+For the last one, keep `node infrastructure/claude-bridge.mjs` running on the host. It reads `RUNTIME_TOKEN` from `.env`,
+listens on `127.0.0.1:8791` (`CLAUDE_BRIDGE_PORT` changes it) and was tried with Docker Desktop only.
 
 PostgreSQL now needs the pgvector extension. On an existing volume the migration reindexes the database once after the image change.
 

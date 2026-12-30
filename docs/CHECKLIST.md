@@ -1,5 +1,5 @@
 # Implementation checklist
-`[x]` built and verified, `[~]` built, partly or not verified, `[ ]` not built. Last verified 2026-12-29.
+`[x]` built and verified, `[~]` built, partly or not verified, `[ ]` not built. Last verified 2026-12-30.
 
 ## Phase 1 foundation
 - [x] Repository, Rails 8.1 API, React studio, PostgreSQL, Redis, Sidekiq, Docker Compose
@@ -13,10 +13,12 @@
 - [x] Canvas that edits agent.json (add, connect, delete driven in a browser), Monaco editor with agent.json completion, explorer, config panels, diagnostics, version diff
 - [x] Studio console (studio commands only, not a system shell), breakpoints, pause and resume, live trace streaming
 - [x] shadcn/ui-style components, redesigned layout, dark and light themes
-- [~] AI builder: proposal, diff, apply and restore tested with the scripted provider; **never run with a real model**
+- [x] Visual refresh: icon navigation that collapses on narrow windows, coloured canvas node kinds, template and project cards, guided empty states (browser test passes)
+- [~] AI builder: proposal, diff, apply and restore tested with the scripted provider; a proposal from a real model was produced through the local Claude Code bridge, but not applied
 
 ## Phase 4 intelligence
 - [~] Anthropic and OpenAI-compatible (OpenAI, Azure, Gemini, local) adapters: **no live call made**
+- [~] Local Claude Code CLI bridge (personal use): a tool loop and a builder proposal run live; no automated test
 - [x] Tool loop, MCP over Streamable HTTP and allow-listed STDIO, custom code tools in a sandbox, approvals, limits
 - [x] Planning strategies, reflection, context summarisation, episodic and semantic memory, pgvector knowledge search (tests use the built-in offline embedding)
 - [x] Ingestion of text, PDF, repository, REST and read-only database sources (tests use local fixtures and the built-in embedding; no external embedding service tried)

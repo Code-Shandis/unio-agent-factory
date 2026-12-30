@@ -103,7 +103,7 @@ function Landing() {
           </div>
           <SignIn />
         </div>
-        <img src="/studio.png" width={1440} height={820} alt="The visual designer showing an agent with its model, tools, knowledge and a team of specialists"
+        <img src="/studio.png" width={1600} height={900} alt="The visual designer showing an agent with its model, tools, knowledge and a team of specialists"
           className="h-auto w-full rounded-2xl border border-line shadow-card" />
         <div className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-2">
           <section aria-labelledby="open-source">

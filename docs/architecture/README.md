@@ -10,6 +10,7 @@ flowchart LR
   API --> Q[(Redis)] --> W[Sidekiq worker]
   W --> RT[Agent runtime<br/>Node, isolated]
   RT --> LLM[Model providers]
+  RT -. local development only .-> BR[Claude bridge<br/>on the host] --> CLI[Claude Code CLI]
   RT --> MCP[MCP servers]
   W -- HTTPS, signed, idempotent --> UNIO[UNIO MCP]
   UNIO -- signed webhooks --> API
@@ -20,6 +21,7 @@ flowchart LR
 | Builder | `backend/app/services/proposal_builder.rb` |
 | Generation and packaging | `agent-packaging/` (no Rails dependency) |
 | Execution and evaluation | `agent-sdk/` |
+| Local Claude Code bridge | `infrastructure/claude-bridge.mjs`, `agent-sdk/src/providers/claude-bridge.ts` |
 | UNIO MCP integration | `integrations/unio-mcp/` |
 | VS Code integration | `vscode-extension/`, `mcp-server/` |
 
@@ -81,7 +83,7 @@ Status per phase is in [../CHECKLIST.md](../CHECKLIST.md). Next, in order: (1) U
 | Risk | Impact | Mitigation / state |
 |---|---|---|
 | UNIO MCP has no agent registry and is mid-rewrite | cannot publish | probe OpenAPI; contract written; **open** |
-| Live model behaviour untested | adapters may fail on first real call | adapter unit test only; **open** |
+| Direct provider APIs untested live | adapters may fail on first real call | adapter unit test only; only the local CLI bridge has run live; **open** |
 | Prompt injection via tool output or knowledge | unwanted actions | tools are allow-listed per agent, approvals, limits; approval must be set per tool; **partly mitigated** |
 | SSRF through MCP URLs | internal access | private ranges blocked; DNS rebinding **open** |
 | Shared model API keys across organisations | cost abuse | disable registration; per-tenant keys and quotas **open** |
@@ -97,3 +99,4 @@ Status per phase is in [../CHECKLIST.md](../CHECKLIST.md). Next, in order: (1) U
 5. **Releases are bound to a content digest** that passed tests.
 6. **Secrets are references** (`env:NAME`), resolved per tenant in the runtime, as UNIO MCP does.
 7. **No invented UNIO endpoints.** Missing ones are probed and reported.
+8. **The CLI bridge is opt-in and personal.** The CLI's own tools are off, so approvals, limits and the sandbox apply as with the API.
