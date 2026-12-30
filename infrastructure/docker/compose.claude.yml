@@ -1,0 +1,8 @@
+# Opt-in, for your own machine only: the runtime uses your signed-in Claude Code CLI instead of an API key.
+# Run `node infrastructure/claude-bridge.mjs` on the host, then add `-f infrastructure/docker/compose.claude.yml`
+# after the main compose file.
+services:
+  runtime:
+    environment:
+      CLAUDE_BRIDGE_URL: http://host.docker.internal:${CLAUDE_BRIDGE_PORT:-8791}
+    extra_hosts: ["host.docker.internal:host-gateway"]

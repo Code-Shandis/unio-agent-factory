@@ -36,6 +36,17 @@ docker compose -f infrastructure/docker/docker-compose.yml --env-file .env up --
 Open http://localhost:5180 and create an organisation. With no model key, choose the `scripted` provider under
 **Model Providers** to try the studio; it echoes your input instead of calling a model.
 
+**No API key?** On your own machine you can use the [Claude Code](https://code.claude.com) CLI you are signed in to. Start
+the bridge, leave it running, and add the second compose file:
+
+```sh
+node infrastructure/claude-bridge.mjs
+docker compose -f infrastructure/docker/docker-compose.yml -f infrastructure/docker/compose.claude.yml --env-file .env up --build -d
+```
+
+This is for your personal use only. Anthropic does not allow serving other people through a Claude subscription, so use
+`ANTHROPIC_API_KEY` for anything shared or deployed.
+
 Stop it with the same command ending in `down`. Your data stays in a Docker volume.
 
 ## Documentation

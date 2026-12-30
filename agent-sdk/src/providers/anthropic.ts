@@ -1,10 +1,14 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { ModelTurn, Provider, ToolOutcome } from "../types.js";
+import { claudeBridgeProvider } from "./claude-bridge.js";
 
 // Models that accept server-side refusal fallbacks.
 const FALLBACK_MODELS = /^claude-(fable-5|mythos-5|opus-5|sonnet-5-[56])/;
 
-export function anthropicProvider(client = new Anthropic()): Provider {
+export function anthropicProvider(client?: Anthropic): Provider {
+  // Local development without an API key: see infrastructure/claude-bridge.mjs.
+  if (!client && process.env.CLAUDE_BRIDGE_URL) return claudeBridgeProvider(process.env.CLAUDE_BRIDGE_URL);
+  const api = client ?? new Anthropic();
   return {
     user: (text) => ({ role: "user", content: text }),
     results: (outcomes: ToolOutcome[]) => [{
@@ -24,7 +28,7 @@ export function anthropicProvider(client = new Anthropic()): Provider {
         ...(Object.keys(outputConfig).length && { output_config: outputConfig }),
         ...(FALLBACK_MODELS.test(config.model) && { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" }),
       };
-      const message: any = await client.beta.messages.stream(params as any, { signal }).finalMessage();
+      const message: any = await api.beta.messages.stream(params as any, { signal }).finalMessage();
       const stops: Record<string, ModelTurn["stop"]> = {
         end_turn: "end", stop_sequence: "end", tool_use: "tool_use", pause_turn: "continue", max_tokens: "truncated", refusal: "refused",
       };
