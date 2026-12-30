@@ -43,7 +43,7 @@ export function Designer({ project, onSelect }: { project: Project; onSelect: (i
   // Keep the whole graph in view when nodes are added or removed.
   const flow = useRef<ReactFlowInstance<AgentNodeType, Edge> | null>(null);
   useEffect(() => {
-    const frame = requestAnimationFrame(() => flow.current?.fitView({ maxZoom: 1.1, padding: 0.04, duration: 0 }));
+    const frame = requestAnimationFrame(() => flow.current?.fitView({ maxZoom: 1.1, duration: 0 }));
     return () => cancelAnimationFrame(frame);
   }, [nodes.length]);
 
@@ -109,7 +109,7 @@ export function Designer({ project, onSelect }: { project: Project; onSelect: (i
       </div>
       <div className="min-h-0 flex-1">
         <ReactFlow
-          nodes={nodes} edges={edges} nodeTypes={nodeTypes} forceColorMode={theme} fitView fitViewOptions={{ maxZoom: 1.1, padding: 0.04 }} minZoom={0.3} deleteKeyCode={["Delete", "Backspace"]}
+          nodes={nodes} edges={edges} nodeTypes={nodeTypes} forceColorMode={theme} fitView fitViewOptions={{ maxZoom: 1.1 }} minZoom={0.3} deleteKeyCode={["Delete", "Backspace"]}
           onNodesChange={(changes) => setNodes((n) => changes.applyTo(n) as AgentNodeType[])}
           onEdgesChange={(changes) => setEdges((e) => changes.applyTo(e))}
           onConnect={connect}
